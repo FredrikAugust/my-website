@@ -25,6 +25,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
+  const albums = await payload.find({
+    collection: 'albums',
+    where: { published: { equals: true } },
+    sort: '-year',
+    limit: 500,
+    pagination: false,
+    select: { slug: true, updatedAt: true },
+  })
+  const albumEntries: MetadataRoute.Sitemap = albums.docs.map((album) => ({
+    url: `${baseUrl}/album/${album.slug}`,
+    lastModified: album.updatedAt ? new Date(album.updatedAt) : new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }))
+
   return [
     {
       url: baseUrl,
@@ -33,11 +48,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
-      url: `${baseUrl}/blog`,
+      url: `${baseUrl}/posts`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/about`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      changeFrequency: 'yearly',
+      priority: 0.4,
+    },
+    {
+      url: `${baseUrl}/guestbook`,
+      changeFrequency: 'weekly',
+      priority: 0.3,
+    },
+    ...albumEntries,
     ...blogEntries,
   ]
 }

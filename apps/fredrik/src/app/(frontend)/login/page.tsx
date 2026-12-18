@@ -1,12 +1,9 @@
 import { loginAction } from '@/actions/login'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Login',
+  robots: { index: false, follow: false },
 }
 
 export default async function LoginPage({
@@ -17,29 +14,30 @@ export default async function LoginPage({
   const { error } = await searchParams
 
   return (
-    <form action={loginAction} className="font-sans text-sm">
-      <div className="flex flex-col gap-3 items-start max-w-xs">
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-        <div className="flex flex-col gap-1.5 w-full">
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" name="email" autoComplete="username email" required />
-        </div>
-        <div className="flex flex-col gap-1.5 w-full">
-          <Label htmlFor="password">Password</Label>
-          <Input
+    <article className="prose">
+      <h1>Login</h1>
+      <form action={loginAction}>
+        {error && <p role="alert">{error}</p>}
+        <label className="field">
+          <span>Email</span>
+          <input id="email" type="email" name="email" autoComplete="username" required />
+        </label>
+        <label className="field">
+          <span>Password</span>
+          <input
             id="password"
             type="password"
             name="password"
             autoComplete="current-password"
             required
           />
-        </div>
-        <Button type="submit">Login</Button>
-      </div>
-    </form>
+        </label>
+        <p>
+          <button className="text-btn" type="submit">
+            Sign in
+          </button>
+        </p>
+      </form>
+    </article>
   )
 }

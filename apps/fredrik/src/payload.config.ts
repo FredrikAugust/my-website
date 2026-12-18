@@ -6,9 +6,11 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { Album } from './collections/Album'
 import { Blog } from './collections/Blog'
 import { BlogImage } from './collections/BlogImage'
 import { GuestbookEntry } from './collections/GuestbookEntry'
+import { Photo } from './collections/Photo'
 import { Users } from './collections/Users'
 import { migrations } from './migrations'
 
@@ -37,7 +39,7 @@ export default buildConfig({
     },
   },
   serverURL: process.env.SERVER_URL!,
-  collections: [Users, Blog, BlogImage, GuestbookEntry],
+  collections: [Users, Blog, BlogImage, GuestbookEntry, Album, Photo],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET!,
   typescript: {

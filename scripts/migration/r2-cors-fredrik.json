@@ -2,7 +2,12 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://fredrikmalmo.com", "http://localhost:3000"],
+        "origins": [
+          "https://fredrikmalmo.com",
+          "https://www.fredrikmalmo.com",
+          "https://*.vercel.app",
+          "http://localhost:3000"
+        ],
         "methods": ["GET", "HEAD", "PUT"],
         "headers": ["*"]
       },

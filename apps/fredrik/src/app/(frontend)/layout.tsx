@@ -1,27 +1,28 @@
-import { FooterAuthLink } from '@/components/FooterAuthLink'
-import { ThemeProvider } from '@/components/ThemeProvider'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { Separator } from '@/components/ui/separator'
+import { AdminLink } from '@/components/site/AdminLink'
+import { SiteHeader } from '@/components/site/SiteHeader'
+import { ThemeSwitch } from '@/components/site/ThemeSwitch'
+import { getSidebarGroups } from '@/lib/albums/queries'
 import { Analytics } from '@vercel/analytics/next'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import './globals.css'
 
+export const revalidate = 86400
+
 export const metadata: Metadata = {
-  title: { default: 'Fredrik', template: '%s | Fredrik' },
-  description: "Fredrik's homepage about software, development, and technology",
-  keywords:
-    'Fredrik August Madsen-Malmo, homepage, software, development, programming, k3s, golang, rust, typescript',
+  title: { default: 'Fredrik Madsen-Malmo', template: '%s · Fredrik Madsen-Malmo' },
+  description: 'Photos and notes by Fredrik Madsen-Malmo.',
   authors: [{ name: 'Fredrik August Madsen-Malmo' }],
   openGraph: {
     type: 'website',
-    siteName: "Fredrik's Homepage",
-    title: 'Fredrik',
-    description: "Fredrik's homepage about software, development, and technology",
+    siteName: 'Fredrik Madsen-Malmo',
+    title: 'Fredrik Madsen-Malmo',
+    description: 'Photos and notes by Fredrik Madsen-Malmo.',
   },
   twitter: {
     card: 'summary',
-    title: 'Fredrik',
-    description: "Fredrik's homepage about software, development, and technology",
+    title: 'Fredrik Madsen-Malmo',
+    description: 'Photos and notes by Fredrik Madsen-Malmo.',
   },
   other: {
     'fediverse:creator': '@fredrikmalmo@mastodon.social',
@@ -36,68 +37,46 @@ export const metadata: Metadata = {
   manifest: '/site.webmanifest',
 }
 
-function Footer() {
-  return (
-    <footer className="text-xs text-muted-foreground pb-6 pt-2 font-sans">
-      <Separator className="mb-4" />
-      <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-end">
-        <p className="leading-relaxed max-w-lg">
-          Built with Next.js &amp; Payload CMS, hosted on k3s (Hetzner) behind Traefik. DNS and
-          caching via Cloudflare. Analytics by Vercel.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
-          <ThemeToggle />
-          <a
-            className="hover:text-foreground transition-colors"
-            href="https://www.abuseipdb.com/user/244214"
-            title="AbuseIPDB Contributor"
-          >
-            <img
-              src="https://www.abuseipdb.com/contributor/244214.svg"
-              loading="lazy"
-              className="h-6"
-              alt="AbuseIPDB Contributor Badge"
-            />
-          </a>
-          <a
-            className="flex gap-1 items-center hover:text-foreground hover:underline transition-colors"
-            href="https://github.com/fredrikaugust/my-website"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <img src="/images/github-mark.svg" className="h-3 dark:invert" alt="github logo" />
-            Source
-          </a>
-          <a
-            className="hover:text-foreground hover:underline transition-colors"
-            rel="me"
-            href="https://mastodon.social/@fredrikmalmo"
-          >
-            Mastodon
-          </a>
-          <a className="hover:text-foreground hover:underline transition-colors" href="/feed.xml">
-            RSS
-          </a>
-          <FooterAuthLink />
-        </div>
-      </div>
-    </footer>
-  )
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#161616' },
+  ],
 }
 
-export default function FrontendLayout({ children }: { children: React.ReactNode }) {
+const themeBoot = `(function(){try{document.documentElement.classList.add('js');var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`
+
+export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
+  const groups = await getSidebarGroups()
+
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="mx-auto container max-w-5xl min-h-dvh flex flex-col font-serif px-4 pt-4">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <main className="flex-1 py-4">{children}</main>
-          <Footer />
-        </ThemeProvider>
+      <body>
+        <Script id="theme-boot" strategy="beforeInteractive">
+          {themeBoot}
+        </Script>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <div className="page">
+          <SiteHeader groups={groups} />
+          <div className="content">
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <footer className="site-footer">
+              <p>© Fredrik Madsen-Malmo</p>
+              <div className="footer-end">
+                <p className="footer-links">
+                  <a href="/guestbook">Guestbook</a>
+                  <a href="/feed.xml">RSS</a>
+                  <AdminLink />
+                </p>
+                <ThemeSwitch />
+              </div>
+            </footer>
+          </div>
+        </div>
         <Analytics />
       </body>
     </html>

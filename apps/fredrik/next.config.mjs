@@ -7,6 +7,9 @@ const mediaHostname = process.env.S3_PUBLIC_URL
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  async redirects() {
+    return [{ source: '/blog', destination: '/posts', permanent: false }]
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

@@ -19,10 +19,12 @@
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
-    "seed": "NODE_OPTIONS=--no-deprecation payload run src/seed.ts"
+    "seed": "NODE_OPTIONS=--no-deprecation payload run src/seed.ts",
+    "upload": "NODE_OPTIONS=--no-deprecation payload run src/scripts/upload-cli.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1161.0",
+    "@aws-sdk/s3-request-presigner": "3.1161.0",
     "@marsidev/react-turnstile": "^1.5.4",
     "@payloadcms/db-sqlite": "3.92.1",
     "@payloadcms/next": "3.92.1",
@@ -33,6 +35,7 @@
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "exifr": "^7.1.3",
     "feed": "^6.0.0",
     "graphql": "^16.13.0",
     "libsql": "0.4.7",

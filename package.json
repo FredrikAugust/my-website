@@ -15,7 +15,8 @@
     "test": "pnpm --filter @personal/fredrik test && pnpm --filter @personal/claire test",
     "generate": "pnpm --filter @personal/fredrik generate && pnpm --filter @personal/claire generate",
     "migrate": "pnpm --filter @personal/fredrik migrate && pnpm --filter @personal/claire migrate",
-    "build": "pnpm --filter @personal/fredrik build && pnpm --filter @personal/claire build"
+    "build": "pnpm --filter @personal/fredrik build && pnpm --filter @personal/claire build",
+    "upload": "pnpm --filter @personal/fredrik upload"
   },
   "devDependencies": {
     "oxfmt": "0.62.0",
