@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { type Payload, getPayload } from 'payload'
+import { mapLimit } from './pool'
 import { processImage } from './process-image'
 import { revalidateAlbum } from './revalidate'
 import {
@@ -146,6 +147,17 @@ async function nextSort(payload: Payload, albumId: number) {
   return typeof current === 'number' ? current + 1 : 0
 }
 
+let writes: Promise<unknown> = Promise.resolve()
+
+function enqueueWrite<T>(task: () => Promise<T>) {
+  const run = writes.then(task, task)
+  writes = run.then(
+    () => undefined,
+    () => undefined,
+  )
+  return run
+}
+
 async function storePhoto(
   payload: Payload,
   albumId: number,
@@ -163,16 +175,19 @@ async function storePhoto(
   const variants: PhotoVariants = { avif: [], webp: [], jpeg: [] }
   const storedKeys: string[] = []
   try {
-    let key = original.key
+    const key = original.key
+    const uploads: { key: string; body: Buffer; contentType: string }[] = []
     if (!('alreadyStored' in original)) {
-      await putObject(key, original.buffer, original.contentType)
-      storedKeys.push(key)
+      uploads.push({ key, body: original.buffer, contentType: original.contentType })
     }
     for (const variant of processed.variants) {
       const extension = variant.format === 'jpeg' ? 'jpg' : variant.format
       const variantKeyName = variantKey(variant.buffer, extension)
-      await putObject(variantKeyName, variant.buffer, contentTypeFor(extension))
-      storedKeys.push(variantKeyName)
+      uploads.push({
+        key: variantKeyName,
+        body: variant.buffer,
+        contentType: contentTypeFor(extension),
+      })
       variants[variant.format].push({
         width: variant.width,
         height: variant.height,
@@ -180,26 +195,32 @@ async function storePhoto(
         key: variantKeyName,
       })
     }
-    await payload.create({
-      collection: 'photos',
-      data: {
-        alt: album.title,
-        album: albumId,
-        sort,
-        width: processed.width,
-        height: processed.height,
-        blurDataURL: processed.blurDataURL,
-        dominantColor: processed.dominantColor,
-        takenAt: processed.takenAt,
-        camera: processed.camera,
-        lens: processed.lens,
-        originalKey: key,
-        originalFilename: name,
-        variants,
-        published: false,
-      },
-      overrideAccess: true,
+    await mapLimit(uploads, 6, async (item) => {
+      await putObject(item.key, item.body, item.contentType)
+      storedKeys.push(item.key)
     })
+    await enqueueWrite(() =>
+      payload.create({
+        collection: 'photos',
+        data: {
+          alt: album.title,
+          album: albumId,
+          sort,
+          width: processed.width,
+          height: processed.height,
+          blurDataURL: processed.blurDataURL,
+          dominantColor: processed.dominantColor,
+          takenAt: processed.takenAt,
+          camera: processed.camera,
+          lens: processed.lens,
+          originalKey: key,
+          originalFilename: name,
+          variants,
+          published: false,
+        },
+        overrideAccess: true,
+      }),
+    )
   } catch (error) {
     const cleanup = 'alreadyStored' in original ? [original.key, ...storedKeys] : storedKeys
     await Promise.all(cleanup.map((key) => deleteObject(key).catch(() => {})))

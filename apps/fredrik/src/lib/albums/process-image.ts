@@ -1,5 +1,7 @@
+import os from 'node:os'
 import exifr from 'exifr'
 import sharp, { type Sharp } from 'sharp'
+import { mapLimit } from './pool'
 import { FORMATS, WIDTHS, type ImageFormat } from './shared'
 
 export type ProcessedVariant = {
@@ -22,6 +24,8 @@ export type ProcessedImage = {
 }
 
 const QUALITY: Record<ImageFormat, number> = { avif: 50, webp: 74, jpeg: 80 }
+// Same quality target as effort 4. Effort only changes how long the encoder searches.
+const AVIF_EFFORT = 2
 
 function longEdgeTargets(width: number, height: number) {
   const longEdge = Math.max(width, height)
@@ -41,6 +45,12 @@ function takenAtFrom(value: unknown) {
     if (!Number.isNaN(date.getTime())) return date.toISOString()
   }
   return undefined
+}
+
+function encodeParallelism() {
+  const cores =
+    typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length
+  return Math.max(1, Math.min(2, cores))
 }
 
 async function readExif(input: Buffer) {
@@ -63,45 +73,80 @@ async function readExif(input: Buffer) {
 }
 
 async function encode(pipeline: Sharp, format: ImageFormat) {
-  if (format === 'avif') return pipeline.avif({ quality: QUALITY.avif, effort: 4 }).toBuffer()
+  if (format === 'avif')
+    return pipeline.avif({ quality: QUALITY.avif, effort: AVIF_EFFORT }).toBuffer()
   if (format === 'webp') return pipeline.webp({ quality: QUALITY.webp }).toBuffer()
   return pipeline.jpeg({ quality: QUALITY.jpeg, mozjpeg: true }).toBuffer()
 }
 
 export async function processImage(input: Buffer): Promise<ProcessedImage> {
-  const exif = await readExif(input)
-  const oriented = sharp(input, { failOn: 'none' }).rotate().toColorspace('srgb')
-  const base = await oriented.toBuffer({ resolveWithObject: true })
-  const width = base.info.width
-  const height = base.info.height
-  if (!width || !height) throw new Error('Could not read the photo')
+  const exifPromise = readExif(input)
+  const decoded = await sharp(input, { failOn: 'none' })
+    .rotate()
+    .toColorspace('srgb')
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const width = decoded.info.width
+  const height = decoded.info.height
+  const channels = decoded.info.channels
+  if (!width || !height || !channels) throw new Error('Could not read the photo')
 
+  const raw = { width, height, channels }
   const landscape = width >= height
-  const variants: ProcessedVariant[] = []
-  for (const target of longEdgeTargets(width, height)) {
-    const resized = sharp(base.data).resize(
-      landscape
-        ? { width: target, withoutEnlargement: true }
-        : { height: target, withoutEnlargement: true },
-    )
-    const sample = await resized.toBuffer({ resolveWithObject: true })
-    for (const format of FORMATS) {
-      const buffer = await encode(sharp(sample.data), format)
-      variants.push({
-        format,
+  const resized = await mapLimit(
+    longEdgeTargets(width, height),
+    encodeParallelism(),
+    async (target) => {
+      const sample = await sharp(decoded.data, { raw })
+        .resize(
+          landscape
+            ? { width: target, withoutEnlargement: true }
+            : { height: target, withoutEnlargement: true },
+        )
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+      if (!sample.info.width || !sample.info.height || !sample.info.channels) {
+        throw new Error('Could not resize the photo')
+      }
+      return {
         width: sample.info.width,
         height: sample.info.height,
-        buffer,
-      })
-    }
-  }
+        channels: sample.info.channels,
+        data: sample.data,
+      }
+    },
+  )
 
-  const blur = await sharp(base.data)
-    .resize({ width: 16, withoutEnlargement: true })
-    .blur(2)
-    .webp({ quality: 40 })
-    .toBuffer()
-  const stats = await sharp(base.data).stats()
+  const jobs = resized.flatMap((sample) =>
+    FORMATS.map((format) => ({
+      format,
+      width: sample.width,
+      height: sample.height,
+      channels: sample.channels,
+      data: sample.data,
+    })),
+  )
+
+  const [variants, blur, stats, exif] = await Promise.all([
+    mapLimit(jobs, encodeParallelism(), async (job) => ({
+      format: job.format,
+      width: job.width,
+      height: job.height,
+      buffer: await encode(
+        sharp(job.data, {
+          raw: { width: job.width, height: job.height, channels: job.channels },
+        }),
+        job.format,
+      ),
+    })),
+    sharp(decoded.data, { raw })
+      .resize({ width: 16, withoutEnlargement: true })
+      .blur(2)
+      .webp({ quality: 40 })
+      .toBuffer(),
+    sharp(decoded.data, { raw }).stats(),
+    exifPromise,
+  ])
   const { r, g, b } = stats.dominant
 
   return {
