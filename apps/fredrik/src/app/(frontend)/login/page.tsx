@@ -15,7 +15,7 @@ export default async function LoginPage({
 
   return (
     <article className="prose">
-      <h1>Login</h1>
+      <h1 className="visually-hidden">Login</h1>
       <form action={loginAction}>
         {error && <p role="alert">{error}</p>}
         <label className="field">

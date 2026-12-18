@@ -22,9 +22,7 @@ export default async function PostsPage() {
 
   return (
     <>
-      <header className="album-head">
-        <h1>Posts</h1>
-      </header>
+      <h1 className="visually-hidden">Posts</h1>
       <ul className="post-list">
         {posts.docs.map((post) => {
           const date = post.publishedAt || post.createdAt

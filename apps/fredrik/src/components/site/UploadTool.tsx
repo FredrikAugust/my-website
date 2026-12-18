@@ -358,7 +358,6 @@ export function UploadTool({ albums }: { albums: { title: string; slug: string }
           </p>
           {showFolders && (
             <div>
-              <h2 className="year">Subfolders</h2>
               <ul className="rows">
                 {folderRows.map(([name, count]) => (
                   <li key={name}>
@@ -373,7 +372,6 @@ export function UploadTool({ albums }: { albums: { title: string; slug: string }
             <p className="small muted">Skipped {classified.skipped.join(', ')}</p>
           )}
           <div>
-            <h2 className="year">Web sizes</h2>
             {results ? (
               <ul className="progress">
                 {results.map((photo) => (

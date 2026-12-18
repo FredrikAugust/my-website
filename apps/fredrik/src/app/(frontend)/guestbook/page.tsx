@@ -23,7 +23,7 @@ export default async function GuestbookPage() {
 
   return (
     <article className="prose">
-      <h1>Guestbook</h1>
+      <h1 className="visually-hidden">Guestbook</h1>
       <p>Leave a note.</p>
       {entries.docs.length === 0 ? (
         <p className="muted">No notes yet.</p>

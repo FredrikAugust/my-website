@@ -25,6 +25,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <h1 className="visually-hidden">Fredrik Madsen-Malmo</h1>
       {posts.docs.length > 0 && (
         <section className="note-list">
           <h2 className="year">Notes</h2>
