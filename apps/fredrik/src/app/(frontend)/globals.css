@@ -456,6 +456,9 @@ a.card:hover .title {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.nav-arrow {
+  color: var(--color-muted);
+}
 
 .post-list {
   max-width: 40rem;

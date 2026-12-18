@@ -45,7 +45,12 @@ export default async function HomePage() {
             })}
             <li>
               <Link href="/posts">
-                <span className="title">All posts</span>
+                <span className="title">
+                  All posts{' '}
+                  <span className="nav-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </span>
               </Link>
             </li>
           </ul>

@@ -13,7 +13,10 @@ const nextConfig = {
     cpus: 1,
   },
   async redirects() {
-    return [{ source: '/blog', destination: '/posts', permanent: false }]
+    return [
+      { source: '/blog', destination: '/posts', permanent: false },
+      { source: '/about', destination: '/', permanent: true },
+    ]
   },
   images: {
     formats: ['image/avif', 'image/webp'],

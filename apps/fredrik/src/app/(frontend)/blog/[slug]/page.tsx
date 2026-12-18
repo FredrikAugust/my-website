@@ -89,7 +89,12 @@ export default async function BlogPostPage({ params }: Props) {
       )}
       <RichText data={post.content} converters={richTextConverters} />
       <p>
-        <Link href="/posts">All posts</Link>
+        <Link href="/posts">
+          <span className="nav-arrow" aria-hidden="true">
+            ←
+          </span>{' '}
+          All posts
+        </Link>
       </p>
     </article>
   )

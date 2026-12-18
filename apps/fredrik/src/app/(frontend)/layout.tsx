@@ -24,9 +24,6 @@ export const metadata: Metadata = {
     title: 'Fredrik Madsen-Malmo',
     description: 'Photos and notes by Fredrik Madsen-Malmo.',
   },
-  other: {
-    'fediverse:creator': '@fredrikmalmo@mastodon.social',
-  },
   icons: {
     apple: '/apple-touch-icon.png',
     icon: [

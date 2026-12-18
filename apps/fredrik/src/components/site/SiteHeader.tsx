@@ -80,11 +80,6 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
               </Link>
             </li>
             <li>
-              <Link href="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
-                About
-              </Link>
-            </li>
-            <li>
               <Link href="/contact" aria-current={pathname === '/contact' ? 'page' : undefined}>
                 Contact
               </Link>
