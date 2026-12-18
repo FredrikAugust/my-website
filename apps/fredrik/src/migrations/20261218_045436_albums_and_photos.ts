@@ -1,7 +1,20 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
-  await db.run(sql`CREATE TABLE \`albums\` (
+// A preview build can start this migration from more than one worker. Statements
+// that already landed are skipped so the next boot can finish the empty tables.
+async function run(db: MigrateUpArgs['db'], statement: ReturnType<typeof sql>) {
+  try {
+    await db.run(statement)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    const cause = error instanceof Error && error.cause ? String(error.cause) : ''
+    if (/already exists|duplicate column name/i.test(`${message} ${cause}`)) return
+    throw error
+  }
+}
+
+export async function up({ db }: MigrateUpArgs): Promise<void> {
+  await run(db, sql`CREATE TABLE IF NOT EXISTS \`albums\` (
   	\`id\` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   	\`title\` text NOT NULL,
   	\`slug\` text NOT NULL,
@@ -16,13 +29,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`cover_id\`) REFERENCES \`photos\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
-  await db.run(sql`CREATE UNIQUE INDEX \`albums_slug_idx\` ON \`albums\` (\`slug\`);`)
-  await db.run(sql`CREATE INDEX \`albums_year_idx\` ON \`albums\` (\`year\`);`)
-  await db.run(sql`CREATE INDEX \`albums_published_idx\` ON \`albums\` (\`published\`);`)
-  await db.run(sql`CREATE INDEX \`albums_cover_idx\` ON \`albums\` (\`cover_id\`);`)
-  await db.run(sql`CREATE INDEX \`albums_updated_at_idx\` ON \`albums\` (\`updated_at\`);`)
-  await db.run(sql`CREATE INDEX \`albums_created_at_idx\` ON \`albums\` (\`created_at\`);`)
-  await db.run(sql`CREATE TABLE \`photos\` (
+  await run(db, sql`CREATE UNIQUE INDEX IF NOT EXISTS \`albums_slug_idx\` ON \`albums\` (\`slug\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`albums_year_idx\` ON \`albums\` (\`year\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`albums_published_idx\` ON \`albums\` (\`published\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`albums_cover_idx\` ON \`albums\` (\`cover_id\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`albums_updated_at_idx\` ON \`albums\` (\`updated_at\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`albums_created_at_idx\` ON \`albums\` (\`created_at\`);`)
+  await run(db, sql`CREATE TABLE IF NOT EXISTS \`photos\` (
   	\`id\` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   	\`alt\` text NOT NULL,
   	\`album_id\` integer NOT NULL,
@@ -43,15 +56,27 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`album_id\`) REFERENCES \`albums\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
-  await db.run(sql`CREATE INDEX \`photos_album_idx\` ON \`photos\` (\`album_id\`);`)
-  await db.run(sql`CREATE INDEX \`photos_sort_idx\` ON \`photos\` (\`sort\`);`)
-  await db.run(sql`CREATE INDEX \`photos_published_idx\` ON \`photos\` (\`published\`);`)
-  await db.run(sql`CREATE INDEX \`photos_updated_at_idx\` ON \`photos\` (\`updated_at\`);`)
-  await db.run(sql`CREATE INDEX \`photos_created_at_idx\` ON \`photos\` (\`created_at\`);`)
-  await db.run(sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`albums_id\` integer REFERENCES albums(id);`)
-  await db.run(sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`photos_id\` integer REFERENCES photos(id);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_albums_id_idx\` ON \`payload_locked_documents_rels\` (\`albums_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_photos_id_idx\` ON \`payload_locked_documents_rels\` (\`photos_id\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`photos_album_idx\` ON \`photos\` (\`album_id\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`photos_sort_idx\` ON \`photos\` (\`sort\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`photos_published_idx\` ON \`photos\` (\`published\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`photos_updated_at_idx\` ON \`photos\` (\`updated_at\`);`)
+  await run(db, sql`CREATE INDEX IF NOT EXISTS \`photos_created_at_idx\` ON \`photos\` (\`created_at\`);`)
+  await run(
+    db,
+    sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`albums_id\` integer REFERENCES albums(id);`,
+  )
+  await run(
+    db,
+    sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`photos_id\` integer REFERENCES photos(id);`,
+  )
+  await run(
+    db,
+    sql`CREATE INDEX IF NOT EXISTS \`payload_locked_documents_rels_albums_id_idx\` ON \`payload_locked_documents_rels\` (\`albums_id\`);`,
+  )
+  await run(
+    db,
+    sql`CREATE INDEX IF NOT EXISTS \`payload_locked_documents_rels_photos_id_idx\` ON \`payload_locked_documents_rels\` (\`photos_id\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
