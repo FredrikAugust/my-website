@@ -23,6 +23,8 @@ pnpm dev
 
 Local databases and uploads live under each app's gitignored `data/` directory. R2 variables are optional locally. Fredrik runs on port 3000; use `PORT=3001 pnpm dev:claire` when running both sites.
 
+Fredrik's photos are not seeded. Albums appear only after an upload. The private page is `/upload` (Payload login, not linked from the public site). `FREDERIK_UPLOAD_TOKEN` authorizes `POST /api/upload` and `POST /api/revalidate` with `Authorization: Bearer …`. From a folder on disk, `pnpm upload -- ./AlbumFolder` creates an album and `pnpm upload -- ./more --album album-slug` adds to one. Optional flags are `--title`, `--description`, `--place`, and `--year`. Public image variants are AVIF, WebP, and JPEG; GPS is removed from those variants, and the original is kept. Set `SERVER_URL` as well as the token if the command should refresh the cached pages immediately. Browser uploads of large originals go directly to R2 when `S3_*` is set, so the bucket CORS policy has to allow `PUT` from the site origin (`scripts/migration/r2-cors-fredrik.json`).
+
 Common commands are `pnpm dev:fredrik`, `pnpm dev:claire`, `pnpm generate`, `pnpm migrate`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm build`.
 
 ## Deployment and media

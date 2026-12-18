@@ -1,16 +1,13 @@
 import { codeToHtml } from 'shiki'
 
 export async function CodeBlock({ code, language }: { code: string; language?: string }) {
-  const html = await codeToHtml(code, {
-    lang: language || 'text',
-    theme: 'github-light',
-  })
+  const themes = { light: 'github-light', dark: 'github-dark' } as const
+  let html: string
+  try {
+    html = await codeToHtml(code, { lang: language || 'text', themes, defaultColor: false })
+  } catch {
+    html = await codeToHtml(code, { lang: 'text', themes, defaultColor: false })
+  }
 
-  return (
-    <div
-      className="rounded text-sm overflow-x-auto [&_pre]:p-4 [&_pre]:rounded"
-      // biome-ignore lint: shiki generates safe HTML
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  )
+  return <div className="code-block" dangerouslySetInnerHTML={{ __html: html }} />
 }

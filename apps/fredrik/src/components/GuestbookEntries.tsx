@@ -1,8 +1,7 @@
 'use client'
 
 import { deleteComment } from '@/actions/guestbook'
-import { Button } from '@/components/ui/button'
-import { timeAgo } from '@/lib/time'
+import { formatMonthYear, isoDate } from '@/lib/format'
 import type { GuestbookEntry } from '@/payload-types'
 import { useEffect, useState } from 'react'
 
@@ -15,45 +14,41 @@ export function GuestbookEntries({ entries }: Props) {
 
   useEffect(() => {
     let cancelled = false
-
     fetch('/auth-status', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((response) => (response.ok ? response.json() : { authenticated: false }))
       .then((data: { authenticated?: boolean }) => {
         if (!cancelled) setCanDelete(Boolean(data.authenticated))
       })
       .catch(() => {
         if (!cancelled) setCanDelete(false)
       })
-
     return () => {
       cancelled = true
     }
   }, [])
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <ul className="entries">
       {entries.map((entry) => (
-        <div key={entry.id} className="text-sm">
-          <div className="flex gap-1 items-center flex-wrap">
-            <span className="font-bold">{entry.name}</span>
-            <small
-              className="text-sm leading-none font-medium text-muted-foreground"
-              title={new Date(entry.createdAt).toISOString()}
-            >
-              {timeAgo(entry.createdAt)}
-            </small>
+        <li key={entry.id}>
+          <p>
+            <span className="who">{entry.name}</span>{' '}
+            <time className="muted small num" dateTime={isoDate(entry.createdAt)}>
+              {formatMonthYear(entry.createdAt)}
+            </time>
             {canDelete && (
               <form action={deleteComment}>
+                {' '}
                 <input type="hidden" name="comment_id" value={entry.id} />
-                <Button type="submit" variant="destructive" size="xs">
+                <button className="text-btn" type="submit">
                   Delete
-                </Button>
+                </button>
               </form>
             )}
-          </div>
-          <span className="whitespace-pre-wrap">{entry.message}</span>
-        </div>
+          </p>
+          <p className="lede">{entry.message}</p>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

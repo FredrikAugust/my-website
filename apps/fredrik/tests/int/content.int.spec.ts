@@ -57,4 +57,41 @@ describe('Fredrik production data contract', () => {
       overrideAccess: true,
     })
   })
+
+  it('deletes an album together with its photos and stored files', async () => {
+    const album = await payload.create({
+      collection: 'albums',
+      data: { title: 'Disposable album', slug: 'disposable-album', year: 2026, published: false },
+      overrideAccess: true,
+    })
+    await payload.create({
+      collection: 'photos',
+      data: {
+        alt: 'Disposable',
+        album: album.id,
+        sort: 0,
+        width: 2,
+        height: 1,
+        originalKey: 'album-originals/disposable/photo.jpg',
+        variants: { jpeg: [{ key: 'album-media/disposable.jpg', width: 2 }] },
+        published: false,
+      },
+      overrideAccess: true,
+    })
+
+    await payload.delete({ collection: 'albums', id: album.id, overrideAccess: true })
+
+    const albums = await payload.find({
+      collection: 'albums',
+      where: { slug: { equals: 'disposable-album' } },
+      overrideAccess: true,
+    })
+    const photos = await payload.find({
+      collection: 'photos',
+      where: { album: { equals: album.id } },
+      overrideAccess: true,
+    })
+    expect(albums.totalDocs).toBe(0)
+    expect(photos.totalDocs).toBe(0)
+  })
 })

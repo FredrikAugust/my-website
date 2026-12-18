@@ -1,91 +1,81 @@
-export const revalidate = 60
-
-import { BlogPostCard } from '@/components/BlogPostCard'
-import { GuestbookEntries } from '@/components/GuestbookEntries'
-import { GuestbookForm } from '@/components/GuestbookForm'
-import { FadeIn, FadeUp, StaggerContainer, StaggerItem } from '@/components/Motion'
-import { Card } from '@/components/ui/card'
+import { PhotoPicture } from '@/components/site/Picture'
+import { getHomeAlbums } from '@/lib/albums/queries'
+import { GRID_SIZES } from '@/lib/albums/shared'
+import { formatMonthYear, isoDate } from '@/lib/format'
 import config from '@payload-config'
-import Image from 'next/image'
+import Link from 'next/link'
 import { getPayload } from 'payload'
+
+export const revalidate = 86400
 
 export default async function HomePage() {
   const payload = await getPayload({ config })
-
-  const [blogPosts, guestbookEntries] = await Promise.all([
+  const [posts, groups] = await Promise.all([
     payload.find({
       collection: 'blog',
       draft: false,
       sort: '-publishedAt',
-      limit: 0,
+      limit: 3,
       where: { _status: { equals: 'published' } },
-      select: { id: true, slug: true, title: true, excerpt: true, publishedAt: true },
+      select: { slug: true, title: true, publishedAt: true, createdAt: true },
     }),
-    payload.find({
-      collection: 'guestbook-entry',
-      sort: '-createdAt',
-      limit: 100,
-      pagination: false,
-      select: { id: true, name: true, message: true, createdAt: true },
-    }),
+    getHomeAlbums(),
   ])
-
-  const turnstileSitekey = process.env.CF_TURNSTILE_SITEKEY ?? ''
+  let eager = true
 
   return (
-    <div className="flex flex-col gap-4">
-      <FadeUp>
-        <div>
-          <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight font-display text-transparent bg-clip-text bg-contain bg-[url('/images/sparkles.gif')] dark:bg-linear-to-r dark:from-amber-200 dark:to-orange-300">
-            Fredrik&apos;s Homepage
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1 leading-7">
-            Welcome! I&apos;m Fredrik &mdash; a software engineer who enjoys tinkering with
-            infrastructure, programming languages, and whatever else catches my curiosity. Have a
-            look around and feel free to leave a note in the guestbook.
-          </p>
-        </div>
-      </FadeUp>
-
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        {/* Blog posts */}
-        <section className="flex flex-col gap-3">
-          <FadeUp>
-            <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">Blog posts</h2>
-          </FadeUp>
-          <StaggerContainer className="flex flex-col gap-3">
-            {blogPosts.docs.map((post) => (
-              <StaggerItem key={post.id}>
-                <BlogPostCard post={post} />
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+    <>
+      <h1 className="visually-hidden">Fredrik Madsen-Malmo</h1>
+      {posts.docs.length > 0 && (
+        <section className="note-list">
+          <h2 className="year">Notes</h2>
+          <ul>
+            {posts.docs.map((post) => {
+              const date = post.publishedAt || post.createdAt
+              return (
+                <li key={post.slug}>
+                  <Link href={`/blog/${post.slug}`}>
+                    <span className="title">{post.title}</span>
+                    <span className="muted small num">
+                      <time dateTime={isoDate(date)}>{formatMonthYear(date)}</time>
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+            <li>
+              <Link href="/posts">
+                <span className="title">
+                  All posts{' '}
+                  <span className="nav-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </Link>
+            </li>
+          </ul>
         </section>
-
-        {/* Guestbook */}
-        <FadeIn delay={0.15}>
-          <section>
-            <Image
-              className="w-30"
-              src="/images/guestbook.gif"
-              alt="an old man writing in a guestbook"
-              width={120}
-              height={120}
-              unoptimized
-            />
-            <Card className="border-border shadow-sm bg-[url('/images/paper.jpg')] bg-cover dark:bg-none dark:bg-card p-2">
-              <div
-                className="guestbook-scroll h-80 overflow-y-scroll pr-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                tabIndex={0}
-                aria-label="Guestbook entries"
-              >
-                <GuestbookEntries entries={guestbookEntries.docs} />
-              </div>
-            </Card>
-            <GuestbookForm turnstileSitekey={turnstileSitekey} />
-          </section>
-        </FadeIn>
-      </div>
-    </div>
+      )}
+      {groups.map((group) => (
+        <section key={group.year}>
+          <h2 className="year">{group.year}</h2>
+          <div className="grid">
+            {group.albums.map((album) => {
+              const priority = eager
+              eager = false
+              return (
+                <Link className="card" href={`/album/${album.slug}`} key={album.slug}>
+                  <PhotoPicture photo={album.photo} sizes={GRID_SIZES} priority={priority} alt="" />
+                  <span className="caption">
+                    <span className="title">{album.title}</span>
+                    <span className="muted small num">{album.year}</span>
+                  </span>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+    </>
   )
 }

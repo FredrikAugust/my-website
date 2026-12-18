@@ -28,8 +28,8 @@ export async function postComment(formData: FormData) {
 
   sendGuestbookNotification(name, message).catch(() => {})
 
-  revalidatePath('/')
-  redirect('/')
+  revalidatePath('/guestbook')
+  redirect('/guestbook')
 }
 
 export async function deleteComment(formData: FormData) {
@@ -45,6 +45,6 @@ export async function deleteComment(formData: FormData) {
     id: commentId,
   })
 
-  revalidatePath('/')
-  redirect('/')
+  revalidatePath('/guestbook')
+  redirect('/guestbook')
 }

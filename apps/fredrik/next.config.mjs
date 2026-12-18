@@ -7,6 +7,17 @@ const mediaHostname = process.env.S3_PUBLIC_URL
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  experimental: {
+    // Payload runs migrations while pages are collected. One worker avoids two
+    // builds creating the same tables at once.
+    cpus: 1,
+  },
+  async redirects() {
+    return [
+      { source: '/blog', destination: '/posts', permanent: false },
+      { source: '/about', destination: '/', permanent: true },
+    ]
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

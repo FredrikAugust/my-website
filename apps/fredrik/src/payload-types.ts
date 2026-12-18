@@ -71,6 +71,8 @@ export interface Config {
     blog: Blog;
     'blog-image': BlogImage;
     'guestbook-entry': GuestbookEntry;
+    albums: Album;
+    photos: Photo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +84,8 @@ export interface Config {
     blog: BlogSelect<false> | BlogSelect<true>;
     'blog-image': BlogImageSelect<false> | BlogImageSelect<true>;
     'guestbook-entry': GuestbookEntrySelect<false> | GuestbookEntrySelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
+    photos: PhotosSelect<false> | PhotosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -244,6 +248,60 @@ export interface GuestbookEntry {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * Travelogue shown at the top of the album.
+   */
+  description?: string | null;
+  place?: string | null;
+  year: number;
+  /**
+   * Keep the typed year instead of the photo date.
+   */
+  yearLocked?: boolean | null;
+  published?: boolean | null;
+  cover?: (number | null) | Photo;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos".
+ */
+export interface Photo {
+  id: number;
+  alt: string;
+  album: number | Album;
+  sort: number;
+  width: number;
+  height: number;
+  blurDataURL?: string | null;
+  dominantColor?: string | null;
+  takenAt?: string | null;
+  camera?: string | null;
+  lens?: string | null;
+  originalKey?: string | null;
+  originalFilename?: string | null;
+  variants?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -281,6 +339,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'guestbook-entry';
         value: number | GuestbookEntry;
+      } | null)
+    | ({
+        relationTo: 'albums';
+        value: number | Album;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -419,6 +485,44 @@ export interface BlogImageSelect<T extends boolean = true> {
 export interface GuestbookEntrySelect<T extends boolean = true> {
   name?: T;
   message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  place?: T;
+  year?: T;
+  yearLocked?: T;
+  published?: T;
+  cover?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos_select".
+ */
+export interface PhotosSelect<T extends boolean = true> {
+  alt?: T;
+  album?: T;
+  sort?: T;
+  width?: T;
+  height?: T;
+  blurDataURL?: T;
+  dominantColor?: T;
+  takenAt?: T;
+  camera?: T;
+  lens?: T;
+  originalKey?: T;
+  originalFilename?: T;
+  variants?: T;
+  published?: T;
   updatedAt?: T;
   createdAt?: T;
 }
