@@ -4,8 +4,20 @@ import { ThemeSwitch } from '@/components/site/ThemeSwitch'
 import { getSidebarGroups } from '@/lib/albums/queries'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
 import Script from 'next/script'
 import './globals.css'
+
+const inter = localFont({
+  src: [
+    { path: '../../../public/fonts/inter-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../../public/fonts/inter-600.woff2', weight: '600', style: 'normal' },
+  ],
+  display: 'swap',
+  adjustFontFallback: 'Arial',
+  fallback: ['system-ui', 'sans-serif'],
+  variable: '--font-inter',
+})
 
 export const revalidate = 86400
 
@@ -48,7 +60,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body className={inter.variable}>
         <Script id="theme-boot" strategy="beforeInteractive">
           {themeBoot}
         </Script>
