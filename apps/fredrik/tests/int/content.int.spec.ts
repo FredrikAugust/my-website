@@ -59,6 +59,15 @@ describe('Fredrik production data contract', () => {
   })
 
   it('deletes an album together with its photos and stored files', async () => {
+    const leftover = await payload.find({
+      collection: 'albums',
+      where: { slug: { equals: 'disposable-album' } },
+      overrideAccess: true,
+    })
+    for (const album of leftover.docs) {
+      await payload.delete({ collection: 'albums', id: album.id, overrideAccess: true })
+    }
+
     const album = await payload.create({
       collection: 'albums',
       data: { title: 'Disposable album', slug: 'disposable-album', year: 2026, published: false },

@@ -513,6 +513,99 @@ a.card:hover .title {
   grid-template-columns: minmax(0, 1fr);
   margin-top: 0.625rem;
 }
+.photo-meta {
+  justify-items: start;
+}
+.album-tools {
+  margin-bottom: var(--space-3);
+}
+.comments {
+  max-width: var(--text-width);
+  margin-top: var(--space-4);
+}
+.comments-title {
+  margin-bottom: var(--space-2);
+  font-weight: 400;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  letter-spacing: var(--tracking-sm);
+  color: var(--color-muted);
+}
+.comments-form {
+  margin-top: var(--space-4);
+}
+.home-guestbook {
+  max-width: var(--text-width);
+  margin-top: var(--space-6);
+}
+.home-guestbook-more {
+  margin-top: var(--space-3);
+}
+.reorder-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.reorder-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.reorder-tools button[aria-pressed='true'] {
+  color: var(--color-text);
+}
+.reorder-grid {
+  display: grid;
+  gap: 0.35rem;
+}
+.reorder-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reorder-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (width >= 48rem) {
+  .reorder-grid.cols-2 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .reorder-grid.cols-3 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.reorder-item {
+  margin: 0;
+}
+.reorder-item.dragging {
+  opacity: 0.55;
+}
+.reorder-handle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.reorder-handle img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--color-placeholder);
+}
+html.lb-open,
+html.lb-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}
+html.lb-open body {
+  position: fixed;
+  width: 100%;
+}
 .gallery .cap {
   font-weight: var(--font-weight-bold);
 }
@@ -527,6 +620,8 @@ dialog.lb {
   border: 0;
   background: #000;
   color: #fff;
+  touch-action: none;
+  overscroll-behavior: none;
 }
 dialog.lb::backdrop {
   background: #000;
@@ -545,6 +640,16 @@ dialog.lb[open] {
   align-items: center;
   padding: 0.9rem 1.25rem;
   font-size: 14px;
+}
+.lb-actions {
+  display: flex;
+  gap: 1rem;
+}
+.lb-load {
+  position: absolute;
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0.02em;
 }
 .lb button {
   background: none;

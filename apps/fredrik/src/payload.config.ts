@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { Album } from './collections/Album'
 import { Blog } from './collections/Blog'
 import { BlogImage } from './collections/BlogImage'
+import { Comment } from './collections/Comment'
 import { GuestbookEntry } from './collections/GuestbookEntry'
 import { Photo } from './collections/Photo'
 import { Users } from './collections/Users'
@@ -39,7 +40,7 @@ export default buildConfig({
     },
   },
   serverURL: process.env.SERVER_URL!,
-  collections: [Users, Blog, BlogImage, GuestbookEntry, Album, Photo],
+  collections: [Users, Blog, BlogImage, GuestbookEntry, Album, Photo, Comment],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET!,
   typescript: {
