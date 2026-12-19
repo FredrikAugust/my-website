@@ -1,4 +1,4 @@
-import { PhotoGallery } from '@/components/site/PhotoGallery'
+import { AlbumView } from '@/components/site/AlbumView'
 import { getAlbumPage } from '@/lib/albums/queries'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -41,7 +41,7 @@ export default async function AlbumPage({ params }: Props) {
         </p>
         {album.description && <p className="lede">{album.description}</p>}
       </header>
-      <PhotoGallery photos={photos} title={album.title} />
+      <AlbumView slug={album.slug} title={album.title} photos={photos} />
     </>
   )
 }

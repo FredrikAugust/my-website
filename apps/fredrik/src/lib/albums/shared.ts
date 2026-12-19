@@ -126,3 +126,18 @@ export function largestUrl(photo: PublicPhoto) {
   const jpeg = [...photo.variants.jpeg].sort((a, b) => a.width - b.width)
   return webp.at(-1)?.url ?? jpeg.at(-1)?.url ?? photo.variants.avif.at(-1)?.url ?? ''
 }
+
+export function smallestUrl(photo: PublicPhoto) {
+  const jpeg = [...photo.variants.jpeg].sort((a, b) => a.width - b.width)
+  const webp = [...photo.variants.webp].sort((a, b) => a.width - b.width)
+  const avif = [...photo.variants.avif].sort((a, b) => a.width - b.width)
+  return jpeg[0]?.url ?? webp[0]?.url ?? avif[0]?.url ?? ''
+}
+
+export type ReorderPhoto = {
+  id: number
+  alt: string
+  width: number
+  height: number
+  thumb: string
+}

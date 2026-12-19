@@ -490,6 +490,145 @@ a.card:hover .title {
   max-width: 32rem;
   text-wrap: pretty;
 }
+.album-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin-bottom: var(--space-3);
+}
+.album-order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.reorder-status {
+  min-height: 1.2em;
+}
+.reorder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reorder-grid li {
+  list-style: none;
+}
+.reorder-grid li::marker {
+  content: none;
+}
+@media (width >= 48rem) {
+  .reorder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 40rem;
+  }
+}
+@media (width >= 75rem) {
+  .reorder-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 52rem;
+  }
+}
+@media (width < 48rem) {
+  .album-tools {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+}
+.reorder-tile {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--color-placeholder);
+  touch-action: pan-y;
+  user-select: none;
+}
+.reorder-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.reorder-tile.dragging {
+  opacity: 0.35;
+}
+.reorder-tile.over {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}
+.reorder-tile.lifted {
+  width: 5.5rem;
+  height: 5.5rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  transform: scale(1.04);
+}
+.reorder-index,
+.reorder-cover {
+  position: absolute;
+  left: 0.25rem;
+  padding: 0.05rem 0.28rem;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-sm);
+}
+.reorder-index {
+  bottom: 0.25rem;
+}
+.reorder-cover {
+  top: 0.25rem;
+}
+.reorder-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.45);
+  cursor: grab;
+  touch-action: none;
+}
+.reorder-handle span,
+.reorder-handle span::before,
+.reorder-handle span::after {
+  display: block;
+  width: 0.7rem;
+  height: 1.5px;
+  margin: 0 auto;
+  background: #fff;
+}
+.reorder-handle span {
+  position: relative;
+}
+.reorder-handle span::before,
+.reorder-handle span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.reorder-handle span::before {
+  top: -0.22rem;
+}
+.reorder-handle span::after {
+  top: 0.22rem;
+}
+.reorder-handle:active {
+  cursor: grabbing;
+}
+@media (pointer: fine) {
+  .reorder-tile {
+    cursor: grab;
+  }
+  .reorder-tile:active {
+    cursor: grabbing;
+  }
+}
 .gallery {
   --max-height: calc(100svh - 2 * var(--gutter) - 3.5rem);
   display: grid;
