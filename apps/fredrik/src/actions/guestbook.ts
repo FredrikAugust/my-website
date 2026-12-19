@@ -29,6 +29,8 @@ export async function postComment(formData: FormData) {
   sendGuestbookNotification(name, message).catch(() => {})
 
   revalidatePath('/guestbook')
+  revalidatePath('/')
+  if (formData.get('next') === '/') return
   redirect('/guestbook')
 }
 

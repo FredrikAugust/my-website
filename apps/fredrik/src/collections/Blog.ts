@@ -5,6 +5,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
+import { deleteCommentsFor } from '../lib/comments/service'
 
 export const Blog: CollectionConfig = {
   slug: 'blog',
@@ -24,6 +25,11 @@ export const Blog: CollectionConfig = {
             .replace(/(^-|-$)/g, '')
         }
         return data
+      },
+    ],
+    beforeDelete: [
+      async ({ id, req }) => {
+        await deleteCommentsFor(req.payload, 'post', Number(id))
       },
     ],
   },

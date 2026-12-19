@@ -52,7 +52,17 @@ describe('album upload rules', () => {
       const source = readFileSync(path.join(root, 'src/migrations', name), 'utf8')
       expect(source.toLowerCase()).not.toContain('insert into `albums`')
       expect(source.toLowerCase()).not.toContain('insert into `photos`')
+      expect(source.toLowerCase()).not.toContain('insert into `comments`')
+      expect(source.toLowerCase()).not.toContain('insert into `guestbook_entry`')
+      expect(source.toLowerCase()).not.toContain('insert into `likes`')
       expect(source).not.toContain('placeholder')
+      if (
+        name.includes('comments') ||
+        name.includes('albums_and_photos') ||
+        name.includes('likes')
+      ) {
+        expect(source).toContain('IF NOT EXISTS')
+      }
     }
   })
 })
