@@ -19,7 +19,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { albumSizes, type PublicPhoto } from '@/lib/albums/shared'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { PhotoPicture } from './Picture'
 
 function SortablePhoto({ photo, title }: { photo: PublicPhoto; title: string }) {
@@ -36,9 +36,11 @@ function SortablePhoto({ photo, title }: { photo: PublicPhoto; title: string }) 
         transform: CSS.Transform.toString(transform),
         transition,
       }}
+      {...listeners}
     >
+      <PhotoPicture photo={photo} sizes={albumSizes(ratio)} alt={photo.alt || title} />
       <button type="button" className="reorder-handle" {...attributes} {...listeners}>
-        <PhotoPicture photo={photo} sizes={albumSizes(ratio)} alt={photo.alt || title} />
+        <span aria-hidden="true" />
         <span className="visually-hidden">Drag to reorder</span>
       </button>
     </li>
@@ -56,13 +58,15 @@ export function AlbumReorder({
   title: string
   albumId: number
   slug: string
-  onDone: (photos: PublicPhoto[]) => void
+  onDone?: (photos: PublicPhoto[]) => void
 }) {
   const [items, setItems] = useState(photos)
   const [columns, setColumns] = useState<2 | 3>(3)
-  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const ids = useMemo(() => items.map((photo) => photo.id), [items])
+  const saved = useRef(photos)
+  const queue = useRef(Promise.resolve())
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -70,25 +74,28 @@ export function AlbumReorder({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  async function persist(next: PublicPhoto[]) {
-    setSaving(true)
-    setError('')
-    try {
-      const response = await fetch('/api/albums/reorder', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ albumId, slug, photoIds: next.map((photo) => photo.id) }),
-      })
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as { error?: string }
-        throw new Error(body.error || 'Could not save the new order')
+  function persist(next: PublicPhoto[]) {
+    queue.current = queue.current.then(async () => {
+      setStatus('Saving…')
+      setError('')
+      try {
+        const response = await fetch('/api/albums/reorder', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ albumId, slug, photoIds: next.map((photo) => photo.id) }),
+        })
+        if (!response.ok) {
+          const body = (await response.json().catch(() => ({}))) as { error?: string }
+          throw new Error(body.error || 'Could not save the new order')
+        }
+        saved.current = next
+        setStatus('Saved')
+      } catch (caught) {
+        setStatus('')
+        setError(caught instanceof Error ? caught.message : 'Could not save the new order')
+        setItems(saved.current)
       }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save the new order')
-      setItems(photos)
-    } finally {
-      setSaving(false)
-    }
+    })
   }
 
   function onDragEnd(event: DragEndEvent) {
@@ -99,7 +106,7 @@ export function AlbumReorder({
     if (oldIndex < 0 || newIndex < 0) return
     const next = arrayMove(items, oldIndex, newIndex)
     setItems(next)
-    void persist(next)
+    persist(next)
   }
 
   return (
@@ -123,17 +130,19 @@ export function AlbumReorder({
           >
             3 columns
           </button>
-          <button type="button" className="text-btn" onClick={() => onDone(items)}>
-            Done
-          </button>
+          {onDone ? (
+            <button type="button" className="text-btn" onClick={() => onDone(items)}>
+              Done
+            </button>
+          ) : null}
         </div>
       </div>
-      {error && (
-        <p className="small" role="alert">
-          {error}
-        </p>
-      )}
-      {saving && <p className="muted small">Saving order…</p>}
+      <p
+        className={error ? 'small reorder-status' : 'muted small reorder-status'}
+        aria-live="polite"
+      >
+        {error || status || '\u00a0'}
+      </p>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={ids} strategy={rectSortingStrategy}>
           <ul className={columns === 2 ? 'reorder-grid cols-2' : 'reorder-grid cols-3'}>
