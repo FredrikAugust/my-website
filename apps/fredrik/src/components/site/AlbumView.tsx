@@ -141,7 +141,9 @@ export function AlbumView({
               <button className="text-btn" type="button" onClick={() => setEditing(false)}>
                 Done
               </button>
-              <span className="muted">Drag a photo to change the order. The first is the cover.</span>
+              <span className="muted">
+                Drag a photo to change the order. The first is the cover.
+              </span>
               <span className="muted reorder-status" aria-live="polite">
                 {status || '\u00a0'}
               </span>

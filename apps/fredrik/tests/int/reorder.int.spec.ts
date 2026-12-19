@@ -13,7 +13,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 function variants(label: string) {
   return {
-    jpeg: [{ url: `/media/album-media/${label}.jpg`, width: 400, height: 300, key: `album-media/${label}.jpg` }],
+    jpeg: [
+      {
+        url: `/media/album-media/${label}.jpg`,
+        width: 400,
+        height: 300,
+        key: `album-media/${label}.jpg`,
+      },
+    ],
     webp: [],
     avif: [],
   }

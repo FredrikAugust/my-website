@@ -80,10 +80,7 @@ export function PhotoReorder({
 
   return (
     <DragDropProvider
-      sensors={(defaults) => [
-        ...defaults.filter((sensor) => sensor !== PointerSensor),
-        ...sensors,
-      ]}
+      sensors={(defaults) => [...defaults.filter((sensor) => sensor !== PointerSensor), ...sensors]}
       onDragStart={() => {
         dragging.current = true
       }}

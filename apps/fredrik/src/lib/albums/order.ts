@@ -22,7 +22,8 @@ export function parsePhotoIds(value: unknown) {
   const ids: number[] = []
   const seen = new Set<number>()
   for (const item of value) {
-    const id = typeof item === 'number' ? item : typeof item === 'string' ? Number(item) : Number.NaN
+    const id =
+      typeof item === 'number' ? item : typeof item === 'string' ? Number(item) : Number.NaN
     if (!Number.isInteger(id) || id <= 0) throw new OrderError('Photo order is invalid')
     if (seen.has(id)) throw new OrderError('Photo order has duplicates')
     seen.add(id)
