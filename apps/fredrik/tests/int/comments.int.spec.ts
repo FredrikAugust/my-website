@@ -26,19 +26,19 @@ describe('comment and reorder rules', () => {
       parseCommentInput({ name: 'Ada', message: 'x'.repeat(501), target: 'post', targetId: 1 }),
     ).toThrow('Invalid message')
     expect(() =>
-      parseCommentInput({ name: 'Ada', message: 'Hi', target: 'album', targetId: 1 }),
+      parseCommentInput({ name: 'Ada', message: 'Hi', target: 'guestbook', targetId: 1 }),
     ).toThrow('Invalid target')
     expect(
       parseCommentInput({
         name: ' Ada ',
-        message: ' Nice photo. ',
-        target: 'photo',
+        message: ' Nice album. ',
+        target: 'album',
         targetId: '4',
       }),
     ).toEqual({
       name: 'Ada',
-      message: 'Nice photo.',
-      target: 'photo',
+      message: 'Nice album.',
+      target: 'album',
       targetId: 4,
     })
   })
@@ -122,20 +122,20 @@ describe('comment and reorder persistence', () => {
     })
     expect(typeof updated.cover === 'object' ? updated.cover?.id : updated.cover).toBe(second.id)
 
-    const photoComment = await createComment(payload, {
+    const albumComment = await createComment(payload, {
       name: 'Ada',
       message: 'Lovely light.',
-      target: 'photo',
-      targetId: first.id,
+      target: 'album',
+      targetId: album.id,
       token: '',
       ip: '198.51.100.10',
     })
-    const listed = await listComments(payload, 'photo', [first.id])
-    expect(listed.get(first.id)?.map((comment) => comment.message)).toEqual(['Lovely light.'])
+    const listed = await listComments(payload, 'album', [album.id])
+    expect(listed.get(album.id)?.map((comment) => comment.message)).toEqual(['Lovely light.'])
 
-    await deleteCommentById(payload, photoComment.comment.id)
-    const afterDelete = await listComments(payload, 'photo', [first.id])
-    expect(afterDelete.get(first.id) ?? []).toEqual([])
+    await deleteCommentById(payload, albumComment.comment.id)
+    const afterDelete = await listComments(payload, 'album', [album.id])
+    expect(afterDelete.get(album.id) ?? []).toEqual([])
 
     const post = await payload.create({
       collection: 'blog',
@@ -179,16 +179,26 @@ describe('comment and reorder persistence', () => {
     await payload.delete({ collection: 'blog', id: post.id, overrideAccess: true })
   })
 
-  it('refuses comments on missing photos and unauthorized-looking empty tokens when Turnstile is configured', async () => {
+  it('refuses comments on missing albums and photo targets', async () => {
+    await expect(
+      createComment(payload, {
+        name: 'Ada',
+        message: 'Hello',
+        target: 'album',
+        targetId: 999999,
+        token: '',
+        ip: '198.51.100.12',
+      }),
+    ).rejects.toThrow('Album not found')
     await expect(
       createComment(payload, {
         name: 'Ada',
         message: 'Hello',
         target: 'photo',
-        targetId: 999999,
+        targetId: 1,
         token: '',
-        ip: '198.51.100.12',
+        ip: '198.51.100.13',
       }),
-    ).rejects.toThrow('Photo not found')
+    ).rejects.toThrow('Invalid target')
   })
 })

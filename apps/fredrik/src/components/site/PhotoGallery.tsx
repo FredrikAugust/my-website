@@ -1,10 +1,9 @@
 'use client'
 
 import { albumSizes, largestUrl, type PublicPhoto } from '@/lib/albums/shared'
-import type { PublicComment } from '@/lib/comments/service'
 import { useEffect, useRef, useState } from 'react'
 import { AlbumReorder } from './AlbumReorder'
-import { CommentThread } from './CommentThread'
+import { LikeButton } from './LikeButton'
 import { PhotoPicture } from './Picture'
 
 const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
@@ -27,27 +26,21 @@ export function PhotoGallery({
   title,
   albumId,
   slug,
-  comments,
-  turnstileSitekey,
 }: {
   photos: PublicPhoto[]
   title: string
   albumId: number
   slug: string
-  comments: Record<number, PublicComment[]>
-  turnstileSitekey: string
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const scrollY = useRef(0)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const [photos, setPhotos] = useState(initialPhotos)
-  const [commentMap, setCommentMap] = useState(comments)
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [reordering, setReordering] = useState(false)
-  const [openComments, setOpenComments] = useState<number | null>(null)
   const current = photos[index]
   const currentSrc = current ? largestUrl(current) : ''
 
@@ -172,8 +165,6 @@ export function PhotoGallery({
         <ul className="gallery">
           {photos.map((photo, photoIndex) => {
             const ratio = photo.width / photo.height
-            const photoComments = commentMap[photo.id] ?? []
-            const commentsOpen = openComments === photo.id
             return (
               <li
                 key={photo.id}
@@ -196,32 +187,7 @@ export function PhotoGallery({
                       alt={photo.alt || title}
                     />
                   </a>
-                  <figcaption className="photo-meta">
-                    <button
-                      type="button"
-                      className="text-btn muted small"
-                      aria-expanded={commentsOpen}
-                      onClick={() => setOpenComments(commentsOpen ? null : photo.id)}
-                    >
-                      {photoComments.length === 0
-                        ? 'Comment'
-                        : photoComments.length === 1
-                          ? '1 comment'
-                          : `${photoComments.length} comments`}
-                    </button>
-                  </figcaption>
                 </figure>
-                {commentsOpen && (
-                  <CommentThread
-                    comments={photoComments}
-                    target="photo"
-                    targetId={photo.id}
-                    turnstileSitekey={turnstileSitekey}
-                    onChange={(next) =>
-                      setCommentMap((currentMap) => ({ ...currentMap, [photo.id]: next }))
-                    }
-                  />
-                )}
               </li>
             )
           })}
@@ -274,21 +240,17 @@ export function PhotoGallery({
             {photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}
           </span>
           <span className="lb-actions">
-            {current && (
-              <button
-                type="button"
-                className="lb-x"
-                onClick={() => {
-                  close()
-                  setOpenComments(current.id)
-                  document
-                    .getElementById(`photo-${current.id}`)
-                    ?.scrollIntoView({ block: 'center' })
-                }}
-              >
-                Comments
-              </button>
-            )}
+            {current && <LikeButton target="photo" targetId={current.id} tone="viewer" />}
+            <button
+              type="button"
+              className="lb-x"
+              onClick={() => {
+                close()
+                document.getElementById('album-comments')?.scrollIntoView({ block: 'start' })
+              }}
+            >
+              Comments
+            </button>
             <button type="button" className="lb-x" onClick={close}>
               Close
             </button>

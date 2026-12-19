@@ -74,6 +74,7 @@ export interface Config {
     albums: Album;
     photos: Photo;
     comments: Comment;
+    likes: Like;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +89,7 @@ export interface Config {
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
+    likes: LikesSelect<false> | LikesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -310,9 +312,24 @@ export interface Comment {
   id: number;
   name: string;
   message: string;
-  target: 'photo' | 'post';
+  target: 'album' | 'photo' | 'post';
+  album?: (number | null) | Album;
   photo?: (number | null) | Photo;
   post?: (number | null) | Blog;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "likes".
+ */
+export interface Like {
+  id: number;
+  target: 'album' | 'photo';
+  album?: (number | null) | Album;
+  photo?: (number | null) | Photo;
+  visitorId: string;
+  ipHash: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -367,6 +384,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'comments';
         value: number | Comment;
+      } | null)
+    | ({
+        relationTo: 'likes';
+        value: number | Like;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -554,8 +575,22 @@ export interface CommentsSelect<T extends boolean = true> {
   name?: T;
   message?: T;
   target?: T;
+  album?: T;
   photo?: T;
   post?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "likes_select".
+ */
+export interface LikesSelect<T extends boolean = true> {
+  target?: T;
+  album?: T;
+  photo?: T;
+  visitorId?: T;
+  ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

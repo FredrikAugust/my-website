@@ -3,7 +3,7 @@ export const COMMENT_MESSAGE_MAX = 500
 export const COMMENT_RATE_LIMIT = 5
 export const COMMENT_RATE_WINDOW_MS = 10 * 60 * 1000
 
-export type CommentTarget = 'photo' | 'post'
+export type CommentTarget = 'album' | 'photo' | 'post'
 
 export type CommentInput = {
   name: string
@@ -20,7 +20,10 @@ export function parseCommentInput(input: {
 }): CommentInput {
   const name = typeof input.name === 'string' ? input.name.trim() : ''
   const message = typeof input.message === 'string' ? input.message.trim() : ''
-  const target = input.target === 'photo' || input.target === 'post' ? input.target : null
+  const target =
+    input.target === 'album' || input.target === 'photo' || input.target === 'post'
+      ? input.target
+      : null
   const targetId =
     typeof input.targetId === 'number'
       ? input.targetId

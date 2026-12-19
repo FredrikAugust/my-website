@@ -508,16 +508,38 @@ a.card:hover .title {
   height: auto;
   background: var(--color-placeholder);
 }
-.gallery figcaption {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 0.625rem;
-}
-.photo-meta {
-  justify-items: start;
-}
 .album-tools {
   margin-bottom: var(--space-3);
+}
+.album-end {
+  max-width: var(--text-width);
+  margin-top: var(--space-5);
+}
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  letter-spacing: var(--tracking-sm);
+  cursor: pointer;
+}
+.like-btn[aria-pressed='true'] {
+  color: var(--color-text);
+}
+.like-btn:disabled {
+  cursor: default;
+}
+.like-btn-viewer {
+  color: #cfcfcf;
+  font-size: 14px;
+}
+.like-btn-viewer[aria-pressed='true'] {
+  color: #fff;
 }
 .comments {
   max-width: var(--text-width);

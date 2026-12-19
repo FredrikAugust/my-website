@@ -27,6 +27,19 @@ async function revalidate(path: string) {
 }
 
 async function resolveTarget(payload: Payload, input: CommentInput) {
+  if (input.target === 'album') {
+    const album = await payload
+      .findByID({
+        collection: 'albums',
+        id: input.targetId,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null)
+    if (!album || album.published === false) throw new Error('Album not found')
+    return { album: album.id, photo: undefined, post: undefined, path: `/album/${album.slug}` }
+  }
+
   if (input.target === 'photo') {
     const photo = await payload
       .findByID({
@@ -40,7 +53,7 @@ async function resolveTarget(payload: Payload, input: CommentInput) {
     const album = photo.album
     const slug = typeof album === 'object' && album ? album.slug : null
     if (!slug) throw new Error('Photo not found')
-    return { photo: photo.id, post: undefined, path: `/album/${slug}` }
+    return { album: undefined, photo: photo.id, post: undefined, path: `/album/${slug}` }
   }
 
   const post = await payload
@@ -52,7 +65,7 @@ async function resolveTarget(payload: Payload, input: CommentInput) {
     })
     .catch(() => null)
   if (!post || post._status !== 'published') throw new Error('Post not found')
-  return { photo: undefined, post: post.id, path: `/blog/${post.slug}` }
+  return { album: undefined, photo: undefined, post: post.id, path: `/blog/${post.slug}` }
 }
 
 export async function listComments(
@@ -63,12 +76,10 @@ export async function listComments(
   const grouped = new Map<number, PublicComment[]>()
   if (ids.length === 0) return grouped
 
+  const relation = target === 'album' ? 'album' : target === 'photo' ? 'photo' : 'post'
   const result = await payload.find({
     collection: 'comments',
-    where:
-      target === 'photo'
-        ? { and: [{ target: { equals: 'photo' } }, { photo: { in: ids } }] }
-        : { and: [{ target: { equals: 'post' } }, { post: { in: ids } }] },
+    where: { and: [{ target: { equals: target } }, { [relation]: { in: ids } }] },
     sort: 'createdAt',
     limit: 2000,
     pagination: false,
@@ -77,7 +88,12 @@ export async function listComments(
   })
 
   for (const doc of result.docs) {
-    const id = target === 'photo' ? relationId(doc.photo) : relationId(doc.post)
+    const id =
+      target === 'album'
+        ? relationId(doc.album)
+        : target === 'photo'
+          ? relationId(doc.photo)
+          : relationId(doc.post)
     if (id == null) continue
     const list = grouped.get(id) ?? []
     list.push({
@@ -103,6 +119,7 @@ export async function createComment(
   },
 ) {
   const parsed = parseCommentInput(input)
+  if (parsed.target === 'photo') throw new Error('Invalid target')
   if (!allowComment(input.ip)) throw new Error('Please wait before posting another comment')
 
   const token = typeof input.token === 'string' ? input.token : ''
@@ -116,6 +133,7 @@ export async function createComment(
       name: parsed.name,
       message: parsed.message,
       target: parsed.target,
+      album: resolved.album,
       photo: resolved.photo,
       post: resolved.post,
     },
@@ -153,7 +171,15 @@ export async function deleteCommentById(payload: Payload, id: number) {
   })
 
   let path: string | undefined
-  if (existing.target === 'photo') {
+  if (existing.target === 'album') {
+    const albumId = relationId(existing.album)
+    if (albumId) {
+      const album = await payload
+        .findByID({ collection: 'albums', id: albumId, depth: 0, overrideAccess: true })
+        .catch(() => null)
+      if (album?.slug) path = `/album/${album.slug}`
+    }
+  } else if (existing.target === 'photo') {
     const photoId = relationId(existing.photo)
     if (photoId) {
       const photo = await payload
@@ -179,9 +205,10 @@ export async function deleteCommentById(payload: Payload, id: number) {
 }
 
 export async function deleteCommentsFor(payload: Payload, target: CommentTarget, id: number) {
+  const relation = target === 'album' ? 'album' : target === 'photo' ? 'photo' : 'post'
   await payload.delete({
     collection: 'comments',
-    where: target === 'photo' ? { photo: { equals: id } } : { post: { equals: id } },
+    where: { [relation]: { equals: id } },
     overrideAccess: true,
   })
 }

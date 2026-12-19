@@ -31,9 +31,16 @@ export const Comment: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
+        { label: 'Album', value: 'album' },
         { label: 'Photo', value: 'photo' },
         { label: 'Post', value: 'post' },
       ],
+      index: true,
+    },
+    {
+      name: 'album',
+      type: 'relationship',
+      relationTo: 'albums',
       index: true,
     },
     {

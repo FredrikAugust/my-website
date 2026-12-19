@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { revalidateAlbum } from '../lib/albums/revalidate'
 import { deleteObject } from '../lib/albums/storage'
 import { deleteCommentsFor } from '../lib/comments/service'
+import { deleteLikesFor } from '../lib/likes/service'
 
 function storedKeys(doc: { originalKey?: string | null; variants?: unknown }) {
   const keys: string[] = []
@@ -53,6 +54,7 @@ export const Photo: CollectionConfig = {
         })
         await removeStoredFiles(stored)
         await deleteCommentsFor(req.payload, 'photo', Number(id))
+        await deleteLikesFor(req.payload, 'photo', Number(id))
       },
     ],
     afterRead: [

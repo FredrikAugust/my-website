@@ -2,6 +2,7 @@ import * as migration_20260806_205349_initial_sqlite from './20260806_205349_ini
 import * as migration_20261101_115327 from './20261101_115327';
 import * as migration_20261218_045436_albums_and_photos from './20261218_045436_albums_and_photos';
 import * as migration_20261219_132034_comments from './20261219_132034_comments';
+import * as migration_20261219_141500_album_comments_and_likes from './20261219_141500_album_comments_and_likes';
 
 export const migrations = [
   {
@@ -23,5 +24,10 @@ export const migrations = [
     up: migration_20261219_132034_comments.up,
     down: migration_20261219_132034_comments.down,
     name: '20261219_132034_comments'
+  },
+  {
+    up: migration_20261219_141500_album_comments_and_likes.up,
+    down: migration_20261219_141500_album_comments_and_likes.down,
+    name: '20261219_141500_album_comments_and_likes'
   },
 ];

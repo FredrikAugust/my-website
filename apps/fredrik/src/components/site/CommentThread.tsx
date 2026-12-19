@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 
 type Props = {
   comments: PublicComment[]
-  target: 'photo' | 'post'
+  target: 'album' | 'post'
   targetId: number
   turnstileSitekey: string
   heading?: string
