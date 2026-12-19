@@ -33,16 +33,21 @@ export function assertSafeKey(key: string) {
   }
 }
 
+let s3: S3Client | undefined
+
 function client() {
-  return new S3Client({
-    credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
-    },
-    endpoint: process.env.S3_ENDPOINT,
-    forcePathStyle: true,
-    region: process.env.S3_REGION || 'auto',
-  })
+  if (!s3) {
+    s3 = new S3Client({
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+      },
+      endpoint: process.env.S3_ENDPOINT,
+      forcePathStyle: true,
+      region: process.env.S3_REGION || 'auto',
+    })
+  }
+  return s3
 }
 
 export function publicUrl(key: string) {

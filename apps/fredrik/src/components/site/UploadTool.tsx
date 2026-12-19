@@ -1,6 +1,7 @@
 'use client'
 
 import { logoutAction } from '@/actions/login'
+import { mapLimit } from '@/lib/albums/pool'
 import {
   DIRECT_UPLOAD_THRESHOLD,
   WIDTHS,
@@ -46,6 +47,8 @@ async function walk(entry: FolderEntry, prefix: string, files: Chosen[]) {
   const children = await readAll(entry.createReader())
   for (const child of children) await walk(child, `${prefix}${entry.name}/`, files)
 }
+
+const UPLOAD_CONCURRENCY = 3
 
 function lineFor(photo: PhotoProgress) {
   if (photo.error) return photo.error
@@ -160,12 +163,23 @@ export function UploadTool({ albums }: { albums: { title: string; slug: string }
         album: mode === 'add' ? album : undefined,
       })
       albumId = started.albumId ?? null
-      const done: PhotoProgress[] = []
-      for (const [index, item] of photos.entries()) {
+      const done: PhotoProgress[] = photos.map((item) => ({
+        name: item.file.name,
+        width: 0,
+        height: 0,
+        widths: [],
+        blur: false,
+        gpsRemoved: false,
+        originalKept: false,
+        error: 'Uploading…',
+      }))
+      setResults([...done])
+      await mapLimit(photos, UPLOAD_CONCURRENCY, async (item, index) => {
         const progress = await sendFile(started, item, index)
-        done.push(progress)
+        done[index] = progress
         setResults([...done])
-      }
+        return progress
+      })
       const stored = done.filter((item) => !item.error)
       if (stored.length === 0) {
         await postJson({ phase: 'abort', albumId })

@@ -1,5 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
+import { mapLimit } from '../lib/albums/pool'
 import {
   addPhotoBuffer,
   discardDraft,
@@ -97,8 +99,12 @@ const album = await openAlbum(payload, {
   album: args.album,
 })
 
+const cores =
+  typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length
+const concurrency = cores >= 8 ? 3 : cores >= 4 ? 2 : 1
+
 let stored = 0
-for (const [index, image] of images.entries()) {
+await mapLimit(images, concurrency, async (image, index) => {
   const buffer = await readFile(image.abs)
   const result = await addPhotoBuffer(payload, {
     albumId: album.id,
@@ -108,13 +114,13 @@ for (const [index, image] of images.entries()) {
   })
   if (result.error) {
     console.log(`skipped ${result.name}: ${result.error}`)
-    continue
+    return
   }
   stored += 1
   console.log(
     `${result.name}: AVIF, WebP, JPEG at ${result.widths.join(' ')} · blur made · GPS removed · original kept`,
   )
-}
+})
 
 if (stored === 0) {
   await discardDraft(payload, album.id)
