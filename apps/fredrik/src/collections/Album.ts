@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { revalidateAlbum } from '../lib/albums/revalidate'
+import { deleteCommentsFor } from '../lib/comments/service'
+import { deleteLikesFor } from '../lib/likes/service'
 
 export const Album: CollectionConfig = {
   slug: 'albums',
@@ -42,6 +44,8 @@ export const Album: CollectionConfig = {
             req,
           })
         }
+        await deleteCommentsFor(req.payload, 'album', Number(id))
+        await deleteLikesFor(req.payload, 'album', Number(id))
       },
     ],
     afterDelete: [

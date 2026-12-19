@@ -1,4 +1,6 @@
 import { CodeBlock } from '@/components/HighlightJS'
+import { CommentThread } from '@/components/site/CommentThread'
+import { listComments } from '@/lib/comments/service'
 import { formatMonthYear, isoDate } from '@/lib/format'
 import type { BlogImage } from '@/payload-types'
 import config from '@payload-config'
@@ -70,6 +72,9 @@ export default async function BlogPostPage({ params }: Props) {
       ? (post.featuredImage as BlogImage)
       : null
   const imageUrl = featured?.sizes?.large?.url ?? featured?.url
+  const payload = await getPayload({ config })
+  const grouped = await listComments(payload, 'post', [post.id])
+  const comments = grouped.get(post.id) ?? []
 
   return (
     <article className="prose">
@@ -96,6 +101,12 @@ export default async function BlogPostPage({ params }: Props) {
           All posts
         </Link>
       </p>
+      <CommentThread
+        comments={comments}
+        target="post"
+        targetId={post.id}
+        turnstileSitekey={process.env.CF_TURNSTILE_SITEKEY ?? ''}
+      />
     </article>
   )
 }

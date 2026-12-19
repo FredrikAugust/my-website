@@ -1,3 +1,4 @@
+import { HomeGuestbook } from '@/components/site/HomeGuestbook'
 import { PhotoPicture } from '@/components/site/Picture'
 import { getHomeAlbums } from '@/lib/albums/queries'
 import { GRID_SIZES } from '@/lib/albums/shared'
@@ -76,6 +77,7 @@ export default async function HomePage() {
           </div>
         </section>
       ))}
+      <HomeGuestbook turnstileSitekey={process.env.CF_TURNSTILE_SITEKEY ?? ''} />
     </>
   )
 }

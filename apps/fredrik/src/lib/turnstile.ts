@@ -1,6 +1,10 @@
+export function turnstileConfigured() {
+  return Boolean(process.env.CF_TURNSTILE_SECRET)
+}
+
 export async function verifyTurnstile(token: string): Promise<boolean> {
   const secret = process.env.CF_TURNSTILE_SECRET
-  if (!secret) return false
+  if (!secret) return !process.env.CF_TURNSTILE_SITEKEY
 
   const form = new FormData()
   form.set('secret', secret)

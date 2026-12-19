@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { type Payload, getPayload } from 'payload'
 import { mapLimit } from './pool'
 import { processImage } from './process-image'
+import { assertSamePhotoSet } from '../comments/validate'
 import { revalidateAlbum } from './revalidate'
 import {
   MAX_UPLOAD_BYTES,
@@ -416,4 +417,62 @@ export function albumIdFrom(value: unknown) {
   const id = numberFrom(value)
   if (id == null || !Number.isInteger(id)) return undefined
   return id
+}
+
+export async function reorderPhotos(
+  payload: Payload,
+  input: { albumId?: number; slug?: string; photoIds: number[] },
+) {
+  const album = input.albumId
+    ? await requireAlbum(payload, input.albumId)
+    : input.slug
+      ? (
+          await payload.find({
+            collection: 'albums',
+            where: { slug: { equals: input.slug } },
+            limit: 1,
+            overrideAccess: true,
+          })
+        ).docs[0]
+      : null
+  if (!album) throw new Error('Album not found')
+
+  const photos = await payload.find({
+    collection: 'photos',
+    where: { album: { equals: album.id } },
+    sort: 'sort',
+    limit: 1000,
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const existing = photos.docs.map((photo) => photo.id)
+  assertSamePhotoSet(input.photoIds, existing)
+
+  await enqueueWrite(async () => {
+    for (const [sort, id] of input.photoIds.entries()) {
+      await payload.update({
+        collection: 'photos',
+        id,
+        data: { sort },
+        overrideAccess: true,
+      })
+    }
+    const cover = input.photoIds[0]
+    if (cover) {
+      await payload.update({
+        collection: 'albums',
+        id: album.id,
+        data: { cover },
+        overrideAccess: true,
+      })
+    }
+  })
+
+  await revalidateAlbum(album.slug)
+  return {
+    albumId: album.id,
+    slug: album.slug,
+    photoIds: input.photoIds,
+  }
 }
