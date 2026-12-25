@@ -511,6 +511,15 @@ a.card:hover .title {
 .album-tools {
   margin-bottom: var(--space-3);
 }
+.album-order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.reorder-status {
+  min-height: 1.2em;
+}
 .album-end {
   max-width: var(--text-width);
   margin-top: var(--space-5);
@@ -598,25 +607,58 @@ a.card:hover .title {
   }
 }
 .reorder-item {
+  position: relative;
   margin: 0;
+  touch-action: pan-y;
+  cursor: grab;
 }
 .reorder-item.dragging {
   opacity: 0.55;
 }
-.reorder-handle {
+.reorder-item img {
   display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: grab;
-  touch-action: none;
-}
-.reorder-handle img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   background: var(--color-placeholder);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.reorder-handle {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.45);
+  cursor: grab;
+  touch-action: none;
+}
+.reorder-handle span[aria-hidden='true'],
+.reorder-handle span[aria-hidden='true']::before,
+.reorder-handle span[aria-hidden='true']::after {
+  display: block;
+  width: 0.7rem;
+  height: 1.5px;
+  margin: 0 auto;
+  background: #fff;
+}
+.reorder-handle span[aria-hidden='true'] {
+  position: relative;
+}
+.reorder-handle span[aria-hidden='true']::before,
+.reorder-handle span[aria-hidden='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.reorder-handle span[aria-hidden='true']::before {
+  top: -0.22rem;
+}
+.reorder-handle span[aria-hidden='true']::after {
+  top: 0.22rem;
 }
 html.lb-open,
 html.lb-open body {
