@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { compareAlbums } from '../../src/lib/albums/order'
 import { bearerAuthorized } from '../../src/lib/albums/token'
 import { classifyFiles, isImageFile, slugify } from '../../src/lib/albums/shared'
 
@@ -64,5 +65,86 @@ describe('album upload rules', () => {
         expect(source).toContain('IF NOT EXISTS')
       }
     }
+  })
+})
+
+describe('album list order', () => {
+  it('sorts by year, then manual sort, then newest createdAt', () => {
+    const albums = [
+      {
+        slug: 'viajecito-a-tenerife',
+        year: 2026,
+        sort: 5,
+        createdAt: '2026-12-20T00:00:00.000Z',
+      },
+      {
+        slug: 'jazz-hands',
+        year: 2026,
+        sort: 1,
+        createdAt: '2026-10-01T00:00:00.000Z',
+      },
+      {
+        slug: 'older-year',
+        year: 2025,
+        sort: 1,
+        createdAt: '2025-12-31T00:00:00.000Z',
+      },
+      {
+        slug: 'hong-kong-but-mostly-during-daytime',
+        year: 2026,
+        sort: 2,
+        createdAt: '2026-11-01T00:00:00.000Z',
+      },
+      {
+        slug: 'new-upload',
+        year: 2026,
+        sort: 0,
+        createdAt: '2026-12-24T00:00:00.000Z',
+      },
+      {
+        slug: 'dipping-my-toes-in-ultramax',
+        year: 2026,
+        sort: 3,
+        createdAt: '2026-11-15T00:00:00.000Z',
+      },
+      {
+        slug: 'older-upload',
+        year: 2026,
+        sort: 0,
+        createdAt: '2026-12-01T00:00:00.000Z',
+      },
+      {
+        slug: 'visiting-a-friend-in-milano-2',
+        year: 2026,
+        sort: 4,
+        createdAt: '2026-12-10T00:00:00.000Z',
+      },
+    ]
+
+    expect([...albums].sort(compareAlbums).map((album) => album.slug)).toEqual([
+      'new-upload',
+      'older-upload',
+      'jazz-hands',
+      'hong-kong-but-mostly-during-daytime',
+      'dipping-my-toes-in-ultramax',
+      'visiting-a-friend-in-milano-2',
+      'viajecito-a-tenerife',
+      'older-year',
+    ])
+  })
+
+  it('backfills the current 2026 albums into the requested order', () => {
+    const source = readFileSync(
+      path.join(root, 'src/migrations/20261225_221000_album_sort.ts'),
+      'utf8',
+    )
+    expect(source).toContain('ADD \\`sort\\`')
+    expect(source).toContain("\\`sort\\` = 1 WHERE \\`slug\\` = 'jazz-hands'")
+    expect(source).toContain(
+      "\\`sort\\` = 2 WHERE \\`slug\\` = 'hong-kong-but-mostly-during-daytime'",
+    )
+    expect(source).toContain("\\`sort\\` = 3 WHERE \\`slug\\` = 'dipping-my-toes-in-ultramax'")
+    expect(source).toContain("\\`sort\\` = 4 WHERE \\`slug\\` = 'visiting-a-friend-in-milano-2'")
+    expect(source).toContain("\\`sort\\` = 5 WHERE \\`slug\\` = 'viajecito-a-tenerife'")
   })
 })

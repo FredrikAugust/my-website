@@ -123,6 +123,7 @@ export async function openAlbum(
       place,
       year: year ?? new Date().getUTCFullYear(),
       yearLocked: year != null,
+      sort: 0,
       published: false,
     },
     overrideAccess: true,

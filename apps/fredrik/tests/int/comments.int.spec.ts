@@ -77,7 +77,7 @@ describe('comment and reorder persistence', () => {
   it('reorders album photos, updates the cover, and stores moderated comments', async () => {
     const album = await payload.create({
       collection: 'albums',
-      data: { title: 'Reorder album', slug: 'reorder-album', year: 2026, published: true },
+      data: { title: 'Reorder album', slug: 'reorder-album', year: 2026, sort: 0, published: true },
       overrideAccess: true,
     })
     const first = await payload.create({
