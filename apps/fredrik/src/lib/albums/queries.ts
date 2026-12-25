@@ -2,6 +2,7 @@ import type { Album, Photo } from '@/payload-types'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
+import { compareAlbums } from './order'
 import type { ImageFormat, PublicPhoto, PublicVariant } from './shared'
 
 function readList(value: unknown): PublicVariant[] {
@@ -52,10 +53,6 @@ export type HomeAlbum = {
   photo: PublicPhoto
 }
 
-function byNewest(a: { year: number; createdAt: string }, b: { year: number; createdAt: string }) {
-  return b.year - a.year || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-}
-
 export const getSidebarGroups = cache(async (): Promise<SidebarGroup[]> => {
   const payload = await getPayload({ config })
   const result = await payload.find({
@@ -64,10 +61,10 @@ export const getSidebarGroups = cache(async (): Promise<SidebarGroup[]> => {
     limit: 300,
     pagination: false,
     depth: 0,
-    select: { title: true, slug: true, year: true, createdAt: true },
+    select: { title: true, slug: true, year: true, sort: true, createdAt: true },
   })
   const groups = new Map<number, SidebarGroup>()
-  for (const album of [...result.docs].sort(byNewest)) {
+  for (const album of [...result.docs].sort(compareAlbums)) {
     const group = groups.get(album.year) ?? { year: album.year, albums: [] }
     group.albums.push({ title: album.title, slug: album.slug })
     groups.set(album.year, group)
@@ -84,7 +81,7 @@ export const getHomeAlbums = cache(async () => {
     pagination: false,
     depth: 1,
   })
-  const albums: (HomeAlbum & { createdAt: string })[] = []
+  const albums: (HomeAlbum & { sort: number; createdAt: string })[] = []
   for (const album of result.docs) {
     const photo = toPublicPhoto(album.cover as Photo | number | null)
     if (!photo) continue
@@ -93,10 +90,11 @@ export const getHomeAlbums = cache(async () => {
       slug: album.slug,
       year: album.year,
       photo,
+      sort: album.sort,
       createdAt: album.createdAt,
     })
   }
-  albums.sort(byNewest)
+  albums.sort(compareAlbums)
   const groups = new Map<number, HomeAlbum[]>()
   for (const album of albums) {
     const list = groups.get(album.year) ?? []

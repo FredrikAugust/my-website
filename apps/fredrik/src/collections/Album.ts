@@ -6,9 +6,10 @@ import { deleteLikesFor } from '../lib/likes/service'
 export const Album: CollectionConfig = {
   slug: 'albums',
   labels: { singular: 'Album', plural: 'Albums' },
+  defaultSort: ['-year', 'sort', '-createdAt'],
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'year', 'place', 'published'],
+    defaultColumns: ['title', 'year', 'sort', 'place', 'published'],
   },
   access: {
     read: ({ req: { user } }) => {
@@ -70,6 +71,17 @@ export const Album: CollectionConfig = {
     },
     { name: 'place', type: 'text' },
     { name: 'year', type: 'number', required: true, index: true },
+    {
+      name: 'sort',
+      type: 'number',
+      required: true,
+      defaultValue: 0,
+      index: true,
+      admin: {
+        description:
+          'Order within the same year. Lower numbers appear first. Albums that share a number fall back to newest first.',
+      },
+    },
     {
       name: 'yearLocked',
       type: 'checkbox',
