@@ -265,6 +265,10 @@ export interface Album {
   place?: string | null;
   year: number;
   /**
+   * Order within the same year. Lower numbers appear first. Albums that share a number fall back to newest first.
+   */
+  sort: number;
+  /**
    * Keep the typed year instead of the photo date.
    */
   yearLocked?: boolean | null;
@@ -539,6 +543,7 @@ export interface AlbumsSelect<T extends boolean = true> {
   description?: T;
   place?: T;
   year?: T;
+  sort?: T;
   yearLocked?: T;
   published?: T;
   cover?: T;

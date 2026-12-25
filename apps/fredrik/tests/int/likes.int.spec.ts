@@ -22,7 +22,7 @@ describe('quiet likes', () => {
   it('deduplicates album and photo likes by browser and IP', async () => {
     const album = await payload.create({
       collection: 'albums',
-      data: { title: 'Like album', slug: 'like-album', year: 2026, published: true },
+      data: { title: 'Like album', slug: 'like-album', year: 2026, sort: 0, published: true },
       overrideAccess: true,
     })
     const photo = await payload.create({
