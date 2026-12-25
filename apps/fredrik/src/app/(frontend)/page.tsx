@@ -35,7 +35,7 @@ export default async function HomePage() {
               const date = post.publishedAt || post.createdAt
               return (
                 <li key={post.slug}>
-                  <Link href={`/blog/${post.slug}`}>
+                  <Link href={`/blog/${post.slug}`} prefetch={false}>
                     <span className="title">{post.title}</span>
                     <span className="muted small num">
                       <time dateTime={isoDate(date)}>{formatMonthYear(date)}</time>
@@ -65,7 +65,12 @@ export default async function HomePage() {
               const priority = eager
               eager = false
               return (
-                <Link className="card" href={`/album/${album.slug}`} key={album.slug}>
+                <Link
+                  className="card"
+                  href={`/album/${album.slug}`}
+                  key={album.slug}
+                  prefetch={false}
+                >
                   <PhotoPicture photo={album.photo} sizes={GRID_SIZES} priority={priority} alt="" />
                   <span className="caption">
                     <span className="title">{album.title}</span>

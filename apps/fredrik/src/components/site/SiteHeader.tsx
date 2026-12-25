@@ -62,7 +62,11 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
                   const href = `/album/${album.slug}`
                   return (
                     <li key={album.slug}>
-                      <Link href={href} aria-current={pathname === href ? 'page' : undefined}>
+                      <Link
+                        href={href}
+                        prefetch={false}
+                        aria-current={pathname === href ? 'page' : undefined}
+                      >
                         {album.title}
                       </Link>
                     </li>

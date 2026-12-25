@@ -1,20 +1,5 @@
 /* Shared by the three samples. Tokens measured from emilmidtlyng.com, Dec 2026. */
 
-@font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/inter-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/inter-600.woff2') format('woff2');
-}
-
 :root {
   color-scheme: light dark;
   --color-bg: light-dark(#fff, #161616);
@@ -74,7 +59,7 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: var(--font-size-base);
   font-weight: 400;
   line-height: var(--line-height);
@@ -738,6 +723,9 @@ fieldset {
   font-size: var(--font-size-sm);
   color: var(--color-muted);
   letter-spacing: var(--tracking-sm);
+}
+.turnstile-slot {
+  min-height: 65px;
 }
 .modes {
   display: flex;
