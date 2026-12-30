@@ -7,15 +7,7 @@ type LikeState = {
   liked: boolean
 }
 
-export function LikeButton({
-  target,
-  targetId,
-  tone = 'page',
-}: {
-  target: 'album' | 'photo'
-  targetId: number
-  tone?: 'page' | 'viewer'
-}) {
+export function LikeButton({ albumId }: { albumId: number }) {
   const [state, setState] = useState<LikeState>({ count: 0, liked: false })
   const [ready, setReady] = useState(false)
   const [pending, setPending] = useState(false)
@@ -23,7 +15,7 @@ export function LikeButton({
   useEffect(() => {
     let cancelled = false
     setReady(false)
-    fetch(`/api/likes?target=${target}&id=${targetId}`, { cache: 'no-store' })
+    fetch(`/api/likes?target=album&id=${albumId}`, { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : { count: 0, liked: false }))
       .then((data: LikeState) => {
         if (!cancelled) {
@@ -37,7 +29,7 @@ export function LikeButton({
     return () => {
       cancelled = true
     }
-  }, [target, targetId])
+  }, [albumId])
 
   async function toggle() {
     if (pending) return
@@ -51,7 +43,7 @@ export function LikeButton({
       const response = await fetch('/api/likes', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ target, id: targetId }),
+        body: JSON.stringify({ target: 'album', id: albumId }),
       })
       const data = (await response.json()) as LikeState & { error?: string }
       if (!response.ok) throw new Error(data.error || 'Could not save the like')
@@ -69,7 +61,7 @@ export function LikeButton({
   return (
     <button
       type="button"
-      className={tone === 'viewer' ? 'like-btn like-btn-viewer' : 'like-btn'}
+      className="like-btn"
       aria-pressed={state.liked}
       aria-label={`${label}. ${countLabel}`}
       disabled={!ready || pending}

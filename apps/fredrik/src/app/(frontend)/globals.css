@@ -534,13 +534,6 @@ a.card:hover .title {
 .like-btn:disabled {
   cursor: default;
 }
-.like-btn-viewer {
-  color: #cfcfcf;
-  font-size: 14px;
-}
-.like-btn-viewer[aria-pressed='true'] {
-  color: #fff;
-}
 .comments {
   max-width: var(--text-width);
   margin-top: var(--space-4);

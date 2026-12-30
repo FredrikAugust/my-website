@@ -25,12 +25,12 @@ export default async function GuestbookPage() {
     <article className="prose">
       <h1 className="visually-hidden">Guestbook</h1>
       <p>Leave a note.</p>
+      <GuestbookForm turnstileSitekey={process.env.CF_TURNSTILE_SITEKEY ?? ''} />
       {entries.docs.length === 0 ? (
         <p className="muted">No notes yet.</p>
       ) : (
         <GuestbookEntries entries={entries.docs} />
       )}
-      <GuestbookForm turnstileSitekey={process.env.CF_TURNSTILE_SITEKEY ?? ''} />
     </article>
   )
 }

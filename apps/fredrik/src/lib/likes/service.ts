@@ -1,5 +1,12 @@
 import type { Payload } from 'payload'
-import { allowLike, hashIp, parseLikeId, parseLikeTarget, type LikeTarget } from './validate'
+import {
+  allowLike,
+  hashIp,
+  parseLikeId,
+  parseLikeTarget,
+  type LikeOwner,
+  type LikeTarget,
+} from './validate'
 
 export type LikeState = {
   count: number
@@ -14,36 +21,18 @@ function relationId(value: unknown) {
   return null
 }
 
-async function resolveTarget(payload: Payload, target: LikeTarget, id: number) {
-  if (target === 'album') {
-    const album = await payload
-      .findByID({ collection: 'albums', id, depth: 0, overrideAccess: true })
-      .catch(() => null)
-    if (!album || album.published === false) throw new Error('Album not found')
-    return { album: album.id, photo: undefined }
-  }
-
-  const photo = await payload
-    .findByID({ collection: 'photos', id, depth: 1, overrideAccess: true })
+async function resolveAlbum(payload: Payload, id: number) {
+  const album = await payload
+    .findByID({ collection: 'albums', id, depth: 0, overrideAccess: true })
     .catch(() => null)
-  if (!photo || photo.published === false) throw new Error('Photo not found')
-  return { album: undefined, photo: photo.id }
+  if (!album || album.published === false) throw new Error('Album not found')
+  return album.id
 }
 
-async function findLikes(payload: Payload, target: LikeTarget, id: number) {
-  if (target === 'album') {
-    return payload.find({
-      collection: 'likes',
-      where: { and: [{ target: { equals: 'album' } }, { album: { equals: id } }] },
-      limit: 5000,
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-    })
-  }
+async function findAlbumLikes(payload: Payload, id: number) {
   return payload.find({
     collection: 'likes',
-    where: { and: [{ target: { equals: 'photo' } }, { photo: { equals: id } }] },
+    where: { and: [{ target: { equals: 'album' } }, { album: { equals: id } }] },
     limit: 5000,
     pagination: false,
     depth: 0,
@@ -55,12 +44,12 @@ export async function getLikeState(
   payload: Payload,
   input: { target: unknown; targetId: unknown; visitorId: string; ip: string },
 ): Promise<LikeState> {
-  const target = parseLikeTarget(input.target)
+  parseLikeTarget(input.target)
   const targetId = parseLikeId(input.targetId)
-  await resolveTarget(payload, target, targetId)
+  await resolveAlbum(payload, targetId)
   const ipHash = hashIp(input.ip)
 
-  const result = await findLikes(payload, target, targetId)
+  const result = await findAlbumLikes(payload, targetId)
 
   const liked = result.docs.some(
     (doc) => doc.visitorId === input.visitorId || doc.ipHash === ipHash,
@@ -72,13 +61,13 @@ export async function toggleLike(
   payload: Payload,
   input: { target: unknown; targetId: unknown; visitorId: string; ip: string },
 ): Promise<LikeState> {
-  const target = parseLikeTarget(input.target)
+  const target: LikeTarget = parseLikeTarget(input.target)
   const targetId = parseLikeId(input.targetId)
   if (!allowLike(input.ip)) throw new Error('Please wait before liking again')
 
-  const resolved = await resolveTarget(payload, target, targetId)
+  const albumId = await resolveAlbum(payload, targetId)
   const ipHash = hashIp(input.ip)
-  const existing = await findLikes(payload, target, targetId)
+  const existing = await findAlbumLikes(payload, targetId)
 
   const own = existing.docs.find((doc) => doc.visitorId === input.visitorId)
   if (own) {
@@ -94,8 +83,7 @@ export async function toggleLike(
       collection: 'likes',
       data: {
         target,
-        album: resolved.album,
-        photo: resolved.photo,
+        album: albumId,
         visitorId: input.visitorId,
         ipHash,
       },
@@ -109,7 +97,7 @@ export async function toggleLike(
   return { count: existing.docs.length + 1, liked: true }
 }
 
-export async function deleteLikesFor(payload: Payload, target: LikeTarget, id: number) {
+export async function deleteLikesFor(payload: Payload, target: LikeOwner, id: number) {
   await payload.delete({
     collection: 'likes',
     where: target === 'album' ? { album: { equals: id } } : { photo: { equals: id } },

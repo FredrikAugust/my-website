@@ -4,10 +4,11 @@ export const LIKE_RATE_LIMIT = 30
 export const LIKE_RATE_WINDOW_MS = 10 * 60 * 1000
 export const VISITOR_COOKIE = 'fm_visitor'
 
-export type LikeTarget = 'album' | 'photo'
+export type LikeTarget = 'album'
+export type LikeOwner = 'album' | 'photo'
 
 export function parseLikeTarget(value: unknown): LikeTarget {
-  if (value === 'album' || value === 'photo') return value
+  if (value === 'album') return value
   throw new Error('Invalid target')
 }
 
