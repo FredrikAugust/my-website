@@ -8,9 +8,10 @@
  * WebP and JPEG URLs; AVIF is omitted because those objects are challenge-gated
  * from some networks.
  *
- * PRINTS_DRAFT_ENABLED gates the routes: set it to false to 404 the section.
- * The pages are also unlinked from the site navigation, omitted from the
- * sitemap, noindexed, and disallowed in robots.txt.
+ * PRINTS_DRAFT_ENABLED gates the routes, the sidebar link, and the homepage
+ * teaser together: set it to false to 404 the section and hide those entries.
+ * The pages stay omitted from the sitemap, noindexed, and disallowed in
+ * robots.txt.
  */
 
 import type { PublicPhoto } from '@/lib/albums/shared'
@@ -34,7 +35,7 @@ export type PrintMap = {
   lng: number
 }
 
-export type PrintPhoto = {
+export type PrintDrop = {
   slug: string
   title: string
   camera: string
@@ -47,16 +48,6 @@ export type PrintPhoto = {
   remaining: number
   map?: PrintMap
   image: PublicPhoto
-}
-
-export type PrintDrop = {
-  slug: string
-  title: string
-  place: string
-  date: string
-  dateTime: string
-  intro: string
-  photos: PrintPhoto[]
 }
 
 const taipeiCrossing: PublicPhoto = {
@@ -340,106 +331,89 @@ const milanoMetro: PublicPhoto = {
 
 export const PRINT_DROPS: PrintDrop[] = [
   {
-    slug: 'night-hong-kong-taipei',
-    title: 'Night, Hong Kong and Taipei',
-    place: 'Hong Kong and Taipei',
-    date: 'December 2026',
-    dateTime: '2026-12',
-    intro:
-      'Night frames from Hong Kong and Taipei. Cinestill 800T, and one night with a borrowed Mju on Ultramax 400.',
-    photos: [
-      {
-        slug: 'taipei-crossing',
-        title: 'Taipei crossing',
-        camera: 'Film',
-        stock: 'Cinestill 800T',
-        date: '16 December 2026',
-        dateTime: '2026-12-16',
-        place: 'Taipei, Taiwan',
-        backstory:
-          'Placeholder: I waited at the crossing until the scooters and taxis stacked into one band of light. The Cinestill made the signs warmer than the street felt.',
-        remaining: 7,
-        map: { lat: 25.0478, lng: 121.517 },
-        image: taipeiCrossing,
-      },
-      {
-        slug: 'hong-kong-taxi',
-        title: 'Red taxi',
-        camera: 'Olympus mju',
-        stock: 'Kodak Ultramax 400',
-        date: '14 December 2026',
-        dateTime: '2026-12-14',
-        place: 'Hong Kong',
-        backstory:
-          'Placeholder: one night in Hong Kong with a borrowed mju. The taxi filled the frame before I could step back, and the Ultramax kept the red loud.',
-        remaining: 3,
-        map: { lat: 22.2819, lng: 114.1582 },
-        image: hongKongTaxi,
-      },
-      {
-        slug: 'taipei-truck',
-        title: 'Lit truck',
-        camera: 'Film',
-        stock: 'Cinestill 800T',
-        date: '15 December 2026',
-        dateTime: '2026-12-15',
-        place: 'Taipei, Taiwan',
-        backstory:
-          'Placeholder: a delivery truck parked with the back open, the only bright rectangle on the street. I made the frame quickly and the Cinestill went soft, which suited it.',
-        remaining: 10,
-        image: taipeiTruck,
-      },
-    ],
+    slug: 'taipei-crossing',
+    title: 'Taipei crossing',
+    camera: 'Film',
+    stock: 'Cinestill 800T',
+    date: '16 December 2026',
+    dateTime: '2026-12-16',
+    place: 'Taipei, Taiwan',
+    backstory:
+      'Placeholder: I waited at the crossing until the scooters and taxis stacked into one band of light. The Cinestill made the signs warmer than the street felt.',
+    remaining: 7,
+    map: { lat: 25.0478, lng: 121.517 },
+    image: taipeiCrossing,
   },
   {
-    slug: 'milano',
-    title: 'Milano',
-    place: 'Milano',
+    slug: 'hong-kong-taxi',
+    title: 'Red taxi',
+    camera: 'Olympus mju',
+    lens: '35mm',
+    stock: 'Kodak Ultramax 400',
+    date: '14 December 2026',
+    dateTime: '2026-12-14',
+    place: 'Hong Kong',
+    backstory:
+      'Placeholder: one night in Hong Kong with a borrowed mju. The taxi filled the frame before I could step back, and the Ultramax kept the red loud.',
+    remaining: 3,
+    map: { lat: 22.2819, lng: 114.1582 },
+    image: hongKongTaxi,
+  },
+  {
+    slug: 'taipei-truck',
+    title: 'Lit truck',
+    camera: 'Film',
+    stock: 'Cinestill 800T',
+    date: '15 December 2026',
+    dateTime: '2026-12-15',
+    place: 'Taipei, Taiwan',
+    backstory:
+      'Placeholder: a delivery truck parked with the back open, the only bright rectangle on the street. I made the frame quickly and the Cinestill went soft, which suited it.',
+    remaining: 10,
+    image: taipeiTruck,
+  },
+  {
+    slug: 'metro-entrance',
+    title: 'Metro entrance',
+    camera: 'Fujifilm X-T5',
+    lens: 'XF 23mm f/2',
+    stock: 'Digital',
     date: '2026',
     dateTime: '2026',
-    intro: 'A mix of colour and black and white from a visit to Milano, shot on the X-T5.',
-    photos: [
-      {
-        slug: 'park-light',
-        title: 'Park light',
-        camera: 'Fujifilm X-T5',
-        stock: 'Digital',
-        date: '2026',
-        dateTime: '2026',
-        place: 'Milano, Italy',
-        backstory:
-          'Placeholder: late sun through the trees above the old wall. We had stopped walking for a minute and the light did the rest.',
-        remaining: 0,
-        map: { lat: 45.472, lng: 9.179 },
-        image: milanoPark,
-      },
-      {
-        slug: 'duomo-umbrellas',
-        title: 'Duomo umbrellas',
-        camera: 'Fujifilm X-T5',
-        stock: 'Digital',
-        date: '2026',
-        dateTime: '2026',
-        place: 'Milano, Italy',
-        backstory:
-          'Placeholder: rain at the Duomo, two umbrellas in front of the facade. I kept it in black and white so the stone and the wet coats stayed quiet.',
-        remaining: 0,
-        map: { lat: 45.4641, lng: 9.1919 },
-        image: milanoDuomo,
-      },
-      {
-        slug: 'metro-entrance',
-        title: 'Metro entrance',
-        camera: 'Fujifilm X-T5',
-        stock: 'Digital',
-        date: '2026',
-        dateTime: '2026',
-        place: 'Milano, Italy',
-        backstory:
-          'Placeholder: looking out from the arcade toward the red M sign. A pause between coffees, then back into the street.',
-        remaining: 0,
-        image: milanoMetro,
-      },
-    ],
+    place: 'Milano, Italy',
+    backstory:
+      'Placeholder: looking out from the arcade toward the red M sign. A pause between coffees, then back into the street.',
+    remaining: 8,
+    image: milanoMetro,
+  },
+  {
+    slug: 'park-light',
+    title: 'Park light',
+    camera: 'Fujifilm X-T5',
+    lens: 'XF 23mm f/2',
+    stock: 'Digital',
+    date: '2026',
+    dateTime: '2026',
+    place: 'Milano, Italy',
+    backstory:
+      'Placeholder: late sun through the trees above the old wall. We had stopped walking for a minute and the light did the rest.',
+    remaining: 0,
+    map: { lat: 45.472, lng: 9.179 },
+    image: milanoPark,
+  },
+  {
+    slug: 'duomo-umbrellas',
+    title: 'Duomo umbrellas',
+    camera: 'Fujifilm X-T5',
+    lens: 'XF 23mm f/2',
+    stock: 'Digital',
+    date: '2026',
+    dateTime: '2026',
+    place: 'Milano, Italy',
+    backstory:
+      'Placeholder: rain at the Duomo, two umbrellas in front of the facade. I kept it in black and white so the stone and the wet coats stayed quiet.',
+    remaining: 0,
+    map: { lat: 45.4641, lng: 9.1919 },
+    image: milanoDuomo,
   },
 ]

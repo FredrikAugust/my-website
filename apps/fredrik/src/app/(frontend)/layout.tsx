@@ -2,6 +2,7 @@ import { AdminLink } from '@/components/site/AdminLink'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import { ThemeSwitch } from '@/components/site/ThemeSwitch'
 import { getSidebarGroups } from '@/lib/albums/queries'
+import { PRINTS_DRAFT_ENABLED } from '@/lib/prints/drafts'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
@@ -56,7 +57,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
           Skip to content
         </a>
         <div className="page">
-          <SiteHeader groups={groups} />
+          <SiteHeader groups={groups} printsEnabled={PRINTS_DRAFT_ENABLED} />
           <div className="content">
             <main id="main" tabIndex={-1}>
               {children}

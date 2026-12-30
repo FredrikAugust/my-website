@@ -867,21 +867,75 @@ textarea:disabled {
 .prints-draft a {
   color: inherit;
 }
-.prints-gallery {
-  --max-height: calc(100svh - 2 * var(--gutter) - 5.5rem);
+.prints-home {
+  margin-bottom: var(--space-5);
 }
-.prints-gallery figcaption a {
+.prints-home .year a {
   color: inherit;
 }
+.prints-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+.prints-grid a {
+  display: block;
+}
+.prints-grid a:hover {
+  text-decoration: none;
+}
+.prints-grid a:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.prints-grid img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--color-placeholder);
+}
+.prints-grid .caption {
+  display: block;
+  margin-top: var(--space-2);
+}
+.prints-grid .caption .muted {
+  display: block;
+  margin-top: 0.125rem;
+}
+.prints-grid-home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.prints-grid-home img {
+  width: 5.5rem;
+  height: 3.7rem;
+}
 .prints-past {
-  margin-bottom: 0;
+  margin-top: var(--space-5);
+}
+@media (width >= 48rem) {
+  .prints-grid {
+    grid-template-columns: repeat(3, minmax(0, 9.5rem));
+    gap: var(--space-4) var(--space-3);
+  }
+  .prints-grid-home img {
+    width: 6.25rem;
+    height: 4.15rem;
+  }
+}
+@media (width >= 75rem) {
+  .prints-grid {
+    grid-template-columns: repeat(4, minmax(0, 10rem));
+  }
 }
 .print-page {
-  --max-height: calc(100svh - 2 * var(--gutter) - 5.5rem);
+  display: grid;
+  gap: var(--space-3);
 }
 .print-figure {
-  width: min(100%, calc(var(--max-height) * var(--ratio, 1.5)));
-  margin: 0 auto var(--space-3);
+  width: min(100%, calc(min(22rem, 48svh) * var(--ratio, 1.5)));
+  margin: 0;
 }
 .print-figure img {
   width: 100%;
@@ -890,6 +944,28 @@ textarea:disabled {
 }
 .print-copy {
   margin-bottom: var(--space-3);
+}
+.print-side .album-head {
+  margin-bottom: 0;
+}
+@media (width >= 64rem) {
+  .print-page {
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 22rem);
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+  .print-page > .prints-draft,
+  .print-page > .print-neighbours {
+    grid-column: 1 / -1;
+  }
+  .print-figure {
+    width: 100%;
+  }
+  .print-figure img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100svh - 8rem);
+  }
 }
 .print-map {
   width: 288px;

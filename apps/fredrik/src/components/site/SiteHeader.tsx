@@ -5,7 +5,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
+export function SiteHeader({
+  groups,
+  printsEnabled,
+}: {
+  groups: SidebarGroup[]
+  printsEnabled: boolean
+}) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [openYears, setOpenYears] = useState<number[]>(() => (groups[0] ? [groups[0].year] : []))
@@ -25,6 +31,7 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
   }, [open])
 
   const postsCurrent = pathname === '/posts' || pathname.startsWith('/blog/')
+  const printsCurrent = pathname === '/prints' || pathname.startsWith('/prints/')
 
   return (
     <header className="site-header">
@@ -74,6 +81,13 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
         ))}
         <div className="group abouts">
           <ul>
+            {printsEnabled && (
+              <li>
+                <Link href="/prints" aria-current={printsCurrent ? 'page' : undefined}>
+                  Prints
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/posts" aria-current={postsCurrent ? 'page' : undefined}>
                 Posts
