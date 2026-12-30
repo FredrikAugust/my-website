@@ -58,7 +58,9 @@ export function PrintPhotoView({
           <p className="num">{printStockLabel(drop)}</p>
           {!soldOut && (
             <p>
-              <a href={PRINT_BUY_HREF}>Buy · €{PRINT_PRICE_EUR}</a>
+              <a className="print-buy" href={PRINT_BUY_HREF}>
+                Buy
+              </a>
             </p>
           )}
           <ul className="print-delivery muted small">

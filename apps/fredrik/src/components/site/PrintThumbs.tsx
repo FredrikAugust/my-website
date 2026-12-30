@@ -1,19 +1,21 @@
 import { PhotoPicture } from '@/components/site/Picture'
+import { PrintsStrip } from '@/components/site/PrintsStrip'
 import type { PrintDrop } from '@/lib/prints/drafts'
 import { printStockLabel } from '@/lib/prints/queries'
 import Link from 'next/link'
 
-const SHEET_SIZES = '7.5rem'
+const STRIP_SIZES = '(min-width: 48rem) 28rem, 72vw'
 
 export function PrintsContactSheet({ drops }: { drops: PrintDrop[] }) {
   return (
-    <ul className="prints-sheet prints-sheet-home">
-      {drops.map((drop) => (
+    <PrintsStrip>
+      {drops.map((drop, index) => (
         <li key={drop.slug}>
           <Link href={`/prints/${drop.slug}`}>
             <PhotoPicture
               photo={drop.image}
-              sizes={SHEET_SIZES}
+              sizes={STRIP_SIZES}
+              priority={index < 2}
               alt={drop.image.alt || drop.title}
             />
             <span className="caption">
@@ -23,6 +25,6 @@ export function PrintsContactSheet({ drops }: { drops: PrintDrop[] }) {
           </Link>
         </li>
       ))}
-    </ul>
+    </PrintsStrip>
   )
 }
