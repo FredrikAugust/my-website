@@ -1,7 +1,6 @@
-import { PrintsIndexFallback, PrintsIndexView } from '@/components/site/PrintsIndexView'
+import { PrintsIndexView } from '@/components/site/PrintsIndexView'
 import { getPrintDrops, requirePrintsDraft } from '@/lib/prints/queries'
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
 
 export const revalidate = 86400
 
@@ -12,11 +11,5 @@ export const metadata: Metadata = {
 
 export default function PrintsIndexPage() {
   requirePrintsDraft()
-  const drops = getPrintDrops()
-
-  return (
-    <Suspense fallback={<PrintsIndexFallback drops={drops} />}>
-      <PrintsIndexView drops={drops} />
-    </Suspense>
-  )
+  return <PrintsIndexView drops={getPrintDrops()} />
 }

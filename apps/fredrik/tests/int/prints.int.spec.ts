@@ -11,12 +11,7 @@ import {
   getPrintDrop,
   isPrintLowStock,
   isPrintSoldOut,
-  parsePrintIndexVariant,
-  parsePrintPhotoVariant,
   printCameraLine,
-  printEditionLabel,
-  printMapLayout,
-  printSoldCount,
   printStockLabel,
 } from '../../src/lib/prints/queries'
 
@@ -46,31 +41,12 @@ describe('prints draft data', () => {
 
     const low = getPrintDrop('hong-kong-taxi')
     expect(low && isPrintLowStock(low)).toBe(true)
-    expect(low && printStockLabel(low)).toBe('3 of 10 left')
-    expect(low && printEditionLabel(low)).toBe('Edition of 10, 3 left')
-    expect(low && printSoldCount(low)).toBe(7)
+    expect(low && printStockLabel(low)).toBe('3/10 left')
 
     const sold = getPrintDrop('park-light')
     expect(sold && isPrintSoldOut(sold)).toBe(true)
     expect(sold && printStockLabel(sold)).toBe('Sold out')
-    expect(sold && printEditionLabel(sold)).toBe('Sold out, all 10 found a home.')
-    expect(sold && printSoldCount(sold)).toBe(10)
     expect(printCameraLine(PRINT_DROPS[0])).toBe('Cinestill 800T')
     expect(low && printCameraLine(low)).toBe('Olympus mju · 35mm · Kodak Ultramax 400')
-
-    const mapped = PRINT_DROPS.find((drop) => drop.map)
-    expect(mapped?.map).toBeTruthy()
-    const layout = mapped?.map && printMapLayout(mapped.map)
-    expect(layout?.tiles.length).toBeGreaterThan(0)
-    expect(layout?.tiles[0]?.url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/15\//)
-  })
-
-  it('defaults unknown draft variants to the contact sheet and split photo page', () => {
-    expect(parsePrintIndexVariant(undefined)).toBe('a')
-    expect(parsePrintIndexVariant('b')).toBe('b')
-    expect(parsePrintIndexVariant('c')).toBe('c')
-    expect(parsePrintIndexVariant('z')).toBe('a')
-    expect(parsePrintPhotoVariant('b')).toBe('b')
-    expect(parsePrintPhotoVariant('c')).toBe('a')
   })
 })

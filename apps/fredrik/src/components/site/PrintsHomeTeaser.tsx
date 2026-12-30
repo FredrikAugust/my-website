@@ -11,9 +11,9 @@ export function PrintsHomeTeaser() {
   return (
     <section className="prints-home">
       <h2 className="year">
-        <Link href="/prints?v=a">Prints</Link>
+        <Link href="/prints">Prints</Link>
       </h2>
-      <PrintsContactSheet drops={drops} size="home" />
+      <PrintsContactSheet drops={drops} />
     </section>
   )
 }

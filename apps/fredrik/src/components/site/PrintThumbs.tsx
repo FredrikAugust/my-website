@@ -1,26 +1,19 @@
 import { PhotoPicture } from '@/components/site/Picture'
 import type { PrintDrop } from '@/lib/prints/drafts'
-import { isPrintSoldOut, printStockLabel } from '@/lib/prints/queries'
+import { printStockLabel } from '@/lib/prints/queries'
 import Link from 'next/link'
 
 const SHEET_SIZES = '7.5rem'
 
-export function PrintsContactSheet({
-  drops,
-  size = 'index',
-}: {
-  drops: PrintDrop[]
-  size?: 'home' | 'index'
-}) {
+export function PrintsContactSheet({ drops }: { drops: PrintDrop[] }) {
   return (
-    <ul className={size === 'home' ? 'prints-sheet prints-sheet-home' : 'prints-sheet'}>
-      {drops.map((drop, index) => (
-        <li className={isPrintSoldOut(drop) ? 'is-sold' : undefined} key={drop.slug}>
+    <ul className="prints-sheet prints-sheet-home">
+      {drops.map((drop) => (
+        <li key={drop.slug}>
           <Link href={`/prints/${drop.slug}`}>
             <PhotoPicture
               photo={drop.image}
               sizes={SHEET_SIZES}
-              priority={size === 'index' && index < 6}
               alt={drop.image.alt || drop.title}
             />
             <span className="caption">
