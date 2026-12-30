@@ -1,5 +1,5 @@
 import { getLikeState, toggleLike } from '../../src/lib/likes/service'
-import { hashIp, resetLikeRateLimit } from '../../src/lib/likes/validate'
+import { hashIp, parseLikeTarget, resetLikeRateLimit } from '../../src/lib/likes/validate'
 import config from '../../src/payload.config'
 import { type Payload, getPayload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,12 @@ describe('quiet likes', () => {
     resetLikeRateLimit()
   })
 
-  it('deduplicates album and photo likes by browser and IP', async () => {
+  it('accepts album likes and rejects photo likes', () => {
+    expect(parseLikeTarget('album')).toBe('album')
+    expect(() => parseLikeTarget('photo')).toThrow('Invalid target')
+  })
+
+  it('deduplicates album likes by browser and IP', async () => {
     const album = await payload.create({
       collection: 'albums',
       data: { title: 'Like album', slug: 'like-album', year: 2026, sort: 0, published: true },
@@ -69,22 +74,48 @@ describe('quiet likes', () => {
     })
     expect(sameIp).toEqual({ count: 1, liked: true })
 
-    const photoLike = await toggleLike(payload, {
-      target: 'photo',
-      targetId: photo.id,
-      visitorId: 'visitor-a',
-      ip: '203.0.113.21',
-    })
-    expect(photoLike).toEqual({ count: 1, liked: true })
-    const photoState = await getLikeState(payload, {
-      target: 'photo',
-      targetId: photo.id,
-      visitorId: 'visitor-a',
-      ip: '203.0.113.21',
-    })
-    expect(photoState.liked).toBe(true)
+    await expect(
+      toggleLike(payload, {
+        target: 'photo',
+        targetId: photo.id,
+        visitorId: 'visitor-a',
+        ip: '203.0.113.21',
+      }),
+    ).rejects.toThrow('Invalid target')
+    await expect(
+      getLikeState(payload, {
+        target: 'photo',
+        targetId: photo.id,
+        visitorId: 'visitor-a',
+        ip: '203.0.113.21',
+      }),
+    ).rejects.toThrow('Invalid target')
     expect(hashIp('203.0.113.21')).toHaveLength(64)
 
+    const leftover = await payload.create({
+      collection: 'likes',
+      data: {
+        target: 'photo',
+        photo: photo.id,
+        visitorId: 'visitor-legacy',
+        ipHash: hashIp('203.0.113.22'),
+      },
+      overrideAccess: true,
+    })
+    const stored = await payload.findByID({
+      collection: 'likes',
+      id: leftover.id,
+      overrideAccess: true,
+    })
+    expect(stored.target).toBe('photo')
+    expect(typeof stored.photo === 'object' ? stored.photo?.id : stored.photo).toBe(photo.id)
+
     await payload.delete({ collection: 'albums', id: album.id, overrideAccess: true })
+    const remaining = await payload.find({
+      collection: 'likes',
+      where: { id: { equals: leftover.id } },
+      overrideAccess: true,
+    })
+    expect(remaining.totalDocs).toBe(0)
   })
 })

@@ -3,7 +3,6 @@
 import { albumSizes, largestUrl, type PublicPhoto } from '@/lib/albums/shared'
 import { useEffect, useRef, useState } from 'react'
 import { AlbumReorder } from './AlbumReorder'
-import { LikeButton } from './LikeButton'
 import { PhotoPicture } from './Picture'
 
 const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
@@ -240,17 +239,6 @@ export function PhotoGallery({
             {photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}
           </span>
           <span className="lb-actions">
-            {current && <LikeButton target="photo" targetId={current.id} tone="viewer" />}
-            <button
-              type="button"
-              className="lb-x"
-              onClick={() => {
-                close()
-                document.getElementById('album-comments')?.scrollIntoView({ block: 'start' })
-              }}
-            >
-              Comments
-            </button>
             <button type="button" className="lb-x" onClick={close}>
               Close
             </button>

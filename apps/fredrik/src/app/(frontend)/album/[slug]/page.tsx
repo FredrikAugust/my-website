@@ -51,7 +51,7 @@ export default async function AlbumPage({ params }: Props) {
       </header>
       <PhotoGallery photos={photos} title={album.title} albumId={album.id} slug={album.slug} />
       <div className="album-end" id="album-comments">
-        <LikeButton target="album" targetId={album.id} />
+        <LikeButton albumId={album.id} />
         <CommentThread
           comments={comments}
           target="album"
