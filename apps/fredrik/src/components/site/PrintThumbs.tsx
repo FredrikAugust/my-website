@@ -1,34 +1,32 @@
 import { PhotoPicture } from '@/components/site/Picture'
 import type { PrintDrop } from '@/lib/prints/drafts'
-import { PRINT_INDEX_SIZES, PRINT_THUMB_SIZES, printStockLabel } from '@/lib/prints/queries'
+import { isPrintSoldOut, printStockLabel } from '@/lib/prints/queries'
 import Link from 'next/link'
 
-export function PrintThumbs({
+const SHEET_SIZES = '7.5rem'
+
+export function PrintsContactSheet({
   drops,
   size = 'index',
 }: {
   drops: PrintDrop[]
   size?: 'home' | 'index'
 }) {
-  const sizes = size === 'home' ? PRINT_THUMB_SIZES : PRINT_INDEX_SIZES
-
   return (
-    <ul className={size === 'home' ? 'prints-grid prints-grid-home' : 'prints-grid'}>
+    <ul className={size === 'home' ? 'prints-sheet prints-sheet-home' : 'prints-sheet'}>
       {drops.map((drop, index) => (
-        <li key={drop.slug}>
+        <li className={isPrintSoldOut(drop) ? 'is-sold' : undefined} key={drop.slug}>
           <Link href={`/prints/${drop.slug}`}>
             <PhotoPicture
               photo={drop.image}
-              sizes={sizes}
-              priority={size === 'index' && index < 4}
+              sizes={SHEET_SIZES}
+              priority={size === 'index' && index < 6}
               alt={drop.image.alt || drop.title}
             />
-            {size === 'index' && (
-              <span className="caption">
-                <span className="title">{drop.title}</span>
-                <span className="muted small num">{printStockLabel(drop)}</span>
-              </span>
-            )}
+            <span className="caption">
+              <span className="title">{drop.title}</span>
+              <span className="muted small num">{printStockLabel(drop)}</span>
+            </span>
           </Link>
         </li>
       ))}

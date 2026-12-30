@@ -44,7 +44,16 @@ export function isPrintLowStock(drop: PrintDrop) {
 
 export function printStockLabel(drop: PrintDrop) {
   if (isPrintSoldOut(drop)) return 'Sold out'
-  return `${drop.remaining}/${PRINT_EDITION_SIZE} left`
+  return `${drop.remaining} of ${PRINT_EDITION_SIZE} left`
+}
+
+export function printEditionLabel(drop: PrintDrop) {
+  if (isPrintSoldOut(drop)) return `Sold out, all ${PRINT_EDITION_SIZE} found a home.`
+  return `Edition of ${PRINT_EDITION_SIZE}, ${drop.remaining} left`
+}
+
+export function printSoldCount(drop: PrintDrop) {
+  return Math.min(PRINT_EDITION_SIZE, Math.max(0, PRINT_EDITION_SIZE - drop.remaining))
 }
 
 export function printPhotoSizes(ratio: number) {
@@ -52,13 +61,20 @@ export function printPhotoSizes(ratio: number) {
   return `(min-width: 64rem) min(42rem, calc((100vh - 8rem) * ${value})), (min-width: 48rem) min(34rem, calc(42vh * ${value})), min(calc(100vw - 2rem), calc(42vh * ${value}))`
 }
 
-export const PRINT_THUMB_SIZES = '10rem'
-export const PRINT_INDEX_SIZES =
-  '(min-width: 75rem) 10rem, (min-width: 48rem) 9rem, calc((100vw - 2rem) / 2)'
-
 export function printCameraLine(drop: PrintDrop) {
   const camera = drop.camera === 'Film' ? undefined : drop.camera
   return [camera, drop.lens, drop.stock].filter(Boolean).join(' · ')
+}
+
+export type PrintIndexVariant = 'a' | 'b' | 'c'
+export type PrintPhotoVariant = 'a' | 'b'
+
+export function parsePrintIndexVariant(value: string | null | undefined): PrintIndexVariant {
+  return value === 'b' || value === 'c' ? value : 'a'
+}
+
+export function parsePrintPhotoVariant(value: string | null | undefined): PrintPhotoVariant {
+  return value === 'b' ? 'b' : 'a'
 }
 
 const MAP_ZOOM = 15

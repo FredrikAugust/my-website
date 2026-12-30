@@ -1,6 +1,7 @@
-import { PrintThumbs } from '@/components/site/PrintThumbs'
-import { getCurrentDrops, getPastDrops, requirePrintsDraft } from '@/lib/prints/queries'
+import { PrintsIndexFallback, PrintsIndexView } from '@/components/site/PrintsIndexView'
+import { getPrintDrops, requirePrintsDraft } from '@/lib/prints/queries'
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
 export const revalidate = 86400
 
@@ -11,20 +12,11 @@ export const metadata: Metadata = {
 
 export default function PrintsIndexPage() {
   requirePrintsDraft()
-  const current = getCurrentDrops()
-  const past = getPastDrops()
+  const drops = getPrintDrops()
 
   return (
-    <>
-      <h1 className="visually-hidden">Prints</h1>
-      <p className="muted small prints-draft">Draft</p>
-      {current.length > 0 && <PrintThumbs drops={current} />}
-      {past.length > 0 && (
-        <section className="prints-past">
-          <h2 className="year">Sold out</h2>
-          <PrintThumbs drops={past} />
-        </section>
-      )}
-    </>
+    <Suspense fallback={<PrintsIndexFallback drops={drops} />}>
+      <PrintsIndexView drops={drops} />
+    </Suspense>
   )
 }
