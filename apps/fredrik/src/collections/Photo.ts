@@ -1,27 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { revalidateAlbum } from '../lib/albums/revalidate'
-import { deleteObject } from '../lib/albums/storage'
+import { deleteUnreferencedKeys, storedKeys } from '../lib/albums/references'
 import { deleteCommentsFor } from '../lib/comments/service'
 import { deleteLikesFor } from '../lib/likes/service'
-
-function storedKeys(doc: { originalKey?: string | null; variants?: unknown }) {
-  const keys: string[] = []
-  if (doc.originalKey) keys.push(doc.originalKey)
-  if (!doc.variants || typeof doc.variants !== 'object') return keys
-  for (const list of Object.values(doc.variants as Record<string, unknown>)) {
-    if (!Array.isArray(list)) continue
-    for (const item of list) {
-      if (item && typeof item === 'object' && typeof (item as { key?: unknown }).key === 'string') {
-        keys.push((item as { key: string }).key)
-      }
-    }
-  }
-  return keys
-}
-
-async function removeStoredFiles(doc: { originalKey?: string | null; variants?: unknown }) {
-  await Promise.all(storedKeys(doc).map((key) => deleteObject(key).catch(() => {})))
-}
 
 export const Photo: CollectionConfig = {
   slug: 'photos',
@@ -52,7 +33,7 @@ export const Photo: CollectionConfig = {
           context: { includeOriginal: true },
           req,
         })
-        await removeStoredFiles(stored)
+        await deleteUnreferencedKeys(req.payload, storedKeys(stored), Number(id))
         await deleteCommentsFor(req.payload, 'photo', Number(id))
         await deleteLikesFor(req.payload, 'photo', Number(id))
       },
@@ -64,8 +45,8 @@ export const Photo: CollectionConfig = {
       },
     ],
     afterDelete: [
-      async ({ doc }) => {
-        await removeStoredFiles(doc)
+      async ({ doc, req }) => {
+        await deleteUnreferencedKeys(req.payload, storedKeys(doc))
       },
       async ({ doc, req }) => {
         const album = doc.album

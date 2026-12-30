@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
@@ -88,6 +89,28 @@ export async function getObject(key: string) {
     return Buffer.from(await result.Body.transformToByteArray())
   }
   return readFile(path.join(mediaRoot(), key))
+}
+
+export async function objectExists(key: string) {
+  assertSafeKey(key)
+  if (r2Enabled()) {
+    try {
+      await client().send(new HeadObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }))
+      return true
+    } catch (error) {
+      const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+        ?.httpStatusCode
+      const name = (error as { name?: string }).name
+      if (status === 404 || name === 'NotFound' || name === 'NoSuchKey') return false
+      throw error
+    }
+  }
+  try {
+    await access(path.join(mediaRoot(), key))
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function deleteObject(key: string) {
