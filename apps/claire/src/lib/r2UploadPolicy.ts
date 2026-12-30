@@ -1,7 +1,7 @@
 import type { Config } from 'payload'
 import { APIError } from 'payload'
 
-import { MAX_MEDIA_BYTES, MEDIA_MIME_TYPES } from './mediaPolicy'
+import { MAX_MEDIA_BYTES, MAX_MEDIA_LABEL, MEDIA_MIME_TYPES } from './mediaPolicy'
 
 type UploadRequest = {
   collectionSlug?: unknown
@@ -19,7 +19,7 @@ export function validateR2UploadRequest(data: UploadRequest) {
     throw new APIError('A valid file size is required.', 400)
   }
   if (Number(data.filesize) > MAX_MEDIA_BYTES) {
-    throw new APIError('File exceeds the 500 MiB limit.', 400)
+    throw new APIError(`File exceeds the ${MAX_MEDIA_LABEL} limit.`, 400)
   }
   const hasControlCharacter =
     typeof data.filename === 'string' &&

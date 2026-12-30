@@ -4,7 +4,7 @@ export const MEDIA_PREFIX = 'claire-media-uploads'
 export const IMMUTABLE_MEDIA_CACHE = 'public, max-age=31536000, immutable'
 
 export const STORED_MEDIA_MISSING =
-  'The file did not reach storage. The upload to R2 failed or was rejected, so this media record was not saved. Try the upload again. If it keeps failing, confirm the R2 bucket allows browser PUT uploads from this site (Content-Type, Content-Length, and If-None-Match) and that the file is 500 MiB or smaller.'
+  'The file did not reach storage. The upload to R2 failed or was rejected, so this media record was not saved. Try the upload again. If it keeps failing, confirm the R2 bucket allows browser PUT uploads from this site (Content-Type, Content-Length, and If-None-Match) and that the file is 2 GiB or smaller.'
 
 export const STORED_MEDIA_SIZE_MISMATCH =
   'The stored file size does not match the upload, so this media record was not saved.'
