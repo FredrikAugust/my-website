@@ -10,7 +10,7 @@ import { validateR2UploadRequest } from '@/lib/r2UploadPolicy'
 import type { Media, Work } from '@/payload-types'
 
 describe('media policy', () => {
-  it('allows only the existing formats plus MP4 and caps files at 500 MiB', () => {
+  it('allows only the existing formats plus MP4 and caps files at 2 GiB', () => {
     expect(MEDIA_MIME_TYPES).toEqual([
       'image/jpeg',
       'image/png',
@@ -18,7 +18,7 @@ describe('media policy', () => {
       'application/pdf',
       'video/mp4',
     ])
-    expect(MAX_MEDIA_BYTES).toBe(500 * 1024 * 1024)
+    expect(MAX_MEDIA_BYTES).toBe(2 * 1024 * 1024 * 1024)
   })
 
   it('denies anonymous direct uploads', () => {
@@ -39,9 +39,12 @@ describe('media policy', () => {
       /media type/,
     )
     expect(() => validateR2UploadRequest({ ...valid, filesize: undefined })).toThrow(/file size/)
-    expect(() => validateR2UploadRequest({ ...valid, filesize: 500 * 1024 * 1024 + 1 })).toThrow(
-      /500 MiB/,
-    )
+    expect(() =>
+      validateR2UploadRequest({ ...valid, filesize: 2 * 1024 * 1024 * 1024 + 1 }),
+    ).toThrow(/2 GiB/)
+    expect(() =>
+      validateR2UploadRequest({ ...valid, filesize: 500 * 1024 * 1024 + 1 }),
+    ).not.toThrow()
     expect(() => validateR2UploadRequest({ ...valid, filename: '../video.mp4' })).toThrow(
       /filename/,
     )
