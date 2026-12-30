@@ -13,7 +13,11 @@ const fillMissingAlt: CollectionBeforeValidateHook = ({ data, originalDoc, req }
     (typeof req.file?.name === 'string' && req.file.name) ||
     (typeof originalDoc?.filename === 'string' && originalDoc.filename) ||
     undefined
-  const alt = defaultMediaAlt(data.alt, filename)
+  const submittedAlt = Object.prototype.hasOwnProperty.call(data, 'alt') ? data.alt : undefined
+  const alt = defaultMediaAlt(
+    submittedAlt !== undefined ? submittedAlt : originalDoc?.alt,
+    filename,
+  )
   if (alt) data.alt = alt
   return data
 }

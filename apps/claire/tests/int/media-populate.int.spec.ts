@@ -16,6 +16,14 @@ const db = createClient({
   url: process.env.TURSO_DATABASE_URL || 'file:./data/claire.db',
 })
 
+beforeAll(async () => {
+  payload = await getPayload({ config })
+})
+
+afterAll(async () => {
+  await payload.destroy()
+})
+
 const description = {
   root: {
     type: 'root',
@@ -64,7 +72,6 @@ describe('populated media URLs', () => {
   let filmId = 0
 
   beforeAll(async () => {
-    payload = await getPayload({ config })
     keyedId = await insertMedia({
       alt: 'keyed still',
       filename: KEYED_FILENAME,
@@ -101,7 +108,6 @@ describe('populated media URLs', () => {
     if (legacyId) {
       await db.execute({ sql: 'DELETE FROM media WHERE id = ?', args: [legacyId] })
     }
-    await payload.destroy()
   })
 
   it('keeps the object-key folder when media is populated through a relationship', async () => {
@@ -153,5 +159,54 @@ describe('media alt default', () => {
     expect(defaultMediaAlt('', 'Sluitingstijd_Compact.mp4')).toBe('Sluitingstijd_Compact.mp4')
     expect(defaultMediaAlt('   ', 'RAINSTILL.jpg')).toBe('RAINSTILL.jpg')
     expect(defaultMediaAlt('cover photo.jpg', 'RAINSTILL.jpg')).toBe('cover photo.jpg')
+  })
+
+  it('keeps the stored alt when payload.update omits alt', async () => {
+    const filename = 'partial-update-alt.jpg'
+    const id = await insertMedia({ alt: 'custom cover alt', filename })
+    try {
+      const updated = await payload.update({
+        collection: 'media',
+        id,
+        data: { focalX: 40 },
+        overrideAccess: true,
+      })
+      const reloaded = await payload.findByID({ collection: 'media', id, depth: 0 })
+      expect(updated.alt).toBe('custom cover alt')
+      expect(reloaded.alt).toBe('custom cover alt')
+      expect(reloaded.filename).toBe(filename)
+    } finally {
+      await db.execute({ sql: 'DELETE FROM media WHERE id = ?', args: [id] })
+    }
+  })
+})
+
+describe('media filesize storage', () => {
+  it('stores 2 GiB in the media filesize column', async () => {
+    const filename = 'filesize-2gib-probe.mp4'
+    const now = new Date().toISOString()
+    await db.execute({
+      sql: `INSERT INTO media (alt, prefix, updated_at, created_at, filename, mime_type, filesize)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: ['size probe', MEDIA_PREFIX, now, now, filename, 'video/mp4', 2147483648],
+    })
+    try {
+      const row = await db.execute({
+        sql: 'SELECT filesize, typeof(filesize) AS storage_type FROM media WHERE filename = ?',
+        args: [filename],
+      })
+      expect(Number(row.rows[0]?.filesize)).toBe(2147483648)
+      expect(row.rows[0]?.storage_type).toBe('integer')
+
+      const found = await payload.find({
+        collection: 'media',
+        where: { filename: { equals: filename } },
+        limit: 1,
+        depth: 0,
+      })
+      expect(found.docs[0]?.filesize).toBe(2147483648)
+    } finally {
+      await db.execute({ sql: 'DELETE FROM media WHERE filename = ?', args: [filename] })
+    }
   })
 })
