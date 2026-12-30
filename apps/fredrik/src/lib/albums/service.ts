@@ -12,9 +12,9 @@ import {
   type PhotoProgress,
   type PhotoVariants,
 } from './shared'
+import { deleteUnreferencedKeys } from './references'
 import {
   contentTypeFor,
-  deleteObject,
   getObject,
   originalKey,
   publicUrl,
@@ -225,7 +225,7 @@ async function storePhoto(
     )
   } catch (error) {
     const cleanup = 'alreadyStored' in original ? [original.key, ...storedKeys] : storedKeys
-    await Promise.all(cleanup.map((key) => deleteObject(key).catch(() => {})))
+    await deleteUnreferencedKeys(payload, cleanup)
     throw error
   }
 
