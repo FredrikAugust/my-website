@@ -28,7 +28,7 @@ export default async function PostsPage() {
           const date = post.publishedAt || post.createdAt
           return (
             <li key={post.slug}>
-              <Link href={`/blog/${post.slug}`}>
+              <Link href={`/blog/${post.slug}`} prefetch={false}>
                 <span className="title">{post.title}</span>
                 <time className="muted small num" dateTime={isoDate(date)}>
                   {formatMonthYear(date)}

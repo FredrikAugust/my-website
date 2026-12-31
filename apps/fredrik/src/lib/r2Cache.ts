@@ -29,9 +29,11 @@ export const setImmutableMediaCache: CollectionAfterChangeHook = async ({ doc, r
       new CopyObjectCommand({
         Bucket: S3_BUCKET,
         CacheControl: IMMUTABLE_MEDIA_CACHE,
+        ContentType: typeof doc.mimeType === 'string' ? doc.mimeType : 'application/octet-stream',
         CopySource: `${S3_BUCKET}/${key}`,
         Key: `${doc.prefix || 'blog-uploads'}/${doc.filename}`,
-        MetadataDirective: 'COPY',
+        // COPY ignores CacheControl. REPLACE is what actually stores it.
+        MetadataDirective: 'REPLACE',
       }),
     )
   } catch (error) {

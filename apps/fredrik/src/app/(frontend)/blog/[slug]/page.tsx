@@ -7,10 +7,13 @@ import config from '@payload-config'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
+
+const PROSE_IMAGE_SIZES = '(min-width: 48rem) 34rem, calc(100vw - 2rem)'
 
 export const revalidate = 86400
 
@@ -85,11 +88,14 @@ export default async function BlogPostPage({ params }: Props) {
         </time>
       </p>
       {imageUrl && featured && (
-        <img
+        <Image
           src={imageUrl}
           alt={featured.alt}
-          width={featured.sizes?.large?.width ?? featured.width ?? undefined}
-          height={featured.sizes?.large?.height ?? featured.height ?? undefined}
+          width={featured.sizes?.large?.width ?? featured.width ?? 1600}
+          height={featured.sizes?.large?.height ?? featured.height ?? 1067}
+          sizes={PROSE_IMAGE_SIZES}
+          quality={90}
+          priority
         />
       )}
       <RichText data={post.content} converters={richTextConverters} />
