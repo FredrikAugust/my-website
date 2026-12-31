@@ -1,52 +1,69 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  PRINT_BUY_HREF,
-  PRINT_DROPS,
-  PRINT_EDITION_SIZE,
-  PRINTS_DRAFT_ENABLED,
-} from '../../src/lib/prints/drafts'
-import {
-  getCurrentDrops,
-  getPastDrops,
-  getPrintDrop,
-  isPrintLowStock,
   isPrintSoldOut,
+  printBuyHref,
   printCameraLine,
   printStockLabel,
+  type PrintDrop,
 } from '../../src/lib/prints/queries'
 
-describe('prints draft data', () => {
-  it('keeps the section behind the draft flag and uses published media URLs', () => {
-    expect(PRINTS_DRAFT_ENABLED).toBe(true)
-    expect(PRINT_BUY_HREF).toBe('#')
-    expect(PRINT_DROPS.length).toBeGreaterThanOrEqual(5)
-    expect(PRINT_DROPS.length).toBeLessThanOrEqual(6)
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
-    for (const drop of PRINT_DROPS) {
-      expect(drop.backstory.startsWith('Placeholder:')).toBe(true)
-      expect(drop.image.variants.jpeg[0]?.url).toMatch(
-        /^https:\/\/media\.fredrikmalmo\.com\/album-media\//,
-      )
-      expect(drop.remaining).toBeGreaterThanOrEqual(0)
-      expect(drop.remaining).toBeLessThanOrEqual(PRINT_EDITION_SIZE)
-    }
+const sample: PrintDrop = {
+  slug: 'red-taxi',
+  title: 'Red taxi',
+  camera: 'Olympus mju',
+  lens: '35mm',
+  stock: 'Kodak Ultramax 400',
+  date: '14 December 2026',
+  dateTime: '2026-12-14',
+  place: 'Hong Kong',
+  backstory: 'One night in Hong Kong.',
+  remaining: 3,
+  editionSize: 10,
+  price: 50,
+  paymentLinkUrl: 'https://buy.stripe.com/example',
+  image: {
+    id: 1,
+    alt: 'Red taxi',
+    width: 3,
+    height: 2,
+    variants: {
+      avif: [],
+      webp: [],
+      jpeg: [{ url: 'https://example.com/taxi.jpg', width: 3, height: 2 }],
+    },
+  },
+}
+
+describe('prints', () => {
+  it('labels availability and hides Buy when the print is sold out or has no payment link', () => {
+    expect(printStockLabel(sample)).toBe('3/10 left')
+    expect(printCameraLine(sample)).toBe('Olympus mju · 35mm · Kodak Ultramax 400')
+    expect(printBuyHref(sample)).toBe('https://buy.stripe.com/example')
+
+    const sold = { ...sample, remaining: 0 }
+    expect(isPrintSoldOut(sold)).toBe(true)
+    expect(printStockLabel(sold)).toBe('Sold out')
+    expect(printBuyHref(sold)).toBeUndefined()
+
+    expect(printBuyHref({ ...sample, paymentLinkUrl: undefined })).toBeUndefined()
   })
 
-  it('keeps several current drops, a low-stock print, and sold-out prints', () => {
-    const current = getCurrentDrops()
-    const past = getPastDrops()
-    expect(current.length).toBeGreaterThanOrEqual(2)
-    expect(past.length).toBeGreaterThanOrEqual(1)
-    expect(past.every((drop) => printStockLabel(drop) === 'Sold out')).toBe(true)
+  it('does not keep the draft mock data or seed prints', () => {
+    expect(existsSync(path.join(root, 'src/lib/prints/drafts.ts'))).toBe(false)
+    const seed = readFileSync(path.join(root, 'src/seed.ts'), 'utf8')
+    expect(seed).not.toContain("collection: 'prints'")
 
-    const low = getPrintDrop('hong-kong-taxi')
-    expect(low && isPrintLowStock(low)).toBe(true)
-    expect(low && printStockLabel(low)).toBe('3/10 left')
-
-    const sold = getPrintDrop('park-light')
-    expect(sold && isPrintSoldOut(sold)).toBe(true)
-    expect(sold && printStockLabel(sold)).toBe('Sold out')
-    expect(printCameraLine(PRINT_DROPS[0])).toBe('Cinestill 800T')
-    expect(low && printCameraLine(low)).toBe('Olympus mju · 35mm · Kodak Ultramax 400')
+    const migrations = readdirSync(path.join(root, 'src/migrations')).filter((name) =>
+      name.endsWith('.ts'),
+    )
+    for (const name of migrations) {
+      const source = readFileSync(path.join(root, 'src/migrations', name), 'utf8')
+      expect(source.toLowerCase()).not.toContain('insert into `prints`')
+    }
   })
 })

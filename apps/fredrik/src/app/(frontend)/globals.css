@@ -861,10 +861,10 @@ textarea:disabled {
   white-space: pre-wrap;
 }
 
-.prints-draft {
+.prints-kicker {
   margin-bottom: var(--space-3);
 }
-.prints-draft a {
+.prints-kicker a {
   color: inherit;
 }
 .prints-home {
@@ -1016,7 +1016,7 @@ textarea:disabled {
   .print-page .print-side {
     align-self: start;
   }
-  .print-page > .prints-draft,
+  .print-page > .prints-kicker,
   .print-page > .print-neighbours {
     grid-column: 1 / -1;
   }

@@ -4,6 +4,7 @@ import * as migration_20261218_045436_albums_and_photos from './20261218_045436_
 import * as migration_20261219_132034_comments from './20261219_132034_comments';
 import * as migration_20261219_141500_album_comments_and_likes from './20261219_141500_album_comments_and_likes';
 import * as migration_20261225_221000_album_sort from './20261225_221000_album_sort';
+import * as migration_20261231_002504_prints from './20261231_002504_prints';
 
 export const migrations = [
   {
@@ -24,16 +25,21 @@ export const migrations = [
   {
     up: migration_20261219_132034_comments.up,
     down: migration_20261219_132034_comments.down,
-    name: '20261219_132034_comments'
+    name: '20261219_132034_comments',
   },
   {
     up: migration_20261219_141500_album_comments_and_likes.up,
     down: migration_20261219_141500_album_comments_and_likes.down,
-    name: '20261219_141500_album_comments_and_likes'
+    name: '20261219_141500_album_comments_and_likes',
   },
   {
     up: migration_20261225_221000_album_sort.up,
     down: migration_20261225_221000_album_sort.down,
     name: '20261225_221000_album_sort',
+  },
+  {
+    up: migration_20261231_002504_prints.up,
+    down: migration_20261231_002504_prints.down,
+    name: '20261231_002504_prints'
   },
 ];

@@ -1,7 +1,6 @@
 import { PhotoPicture } from '@/components/site/Picture'
 import { PrintsStrip } from '@/components/site/PrintsStrip'
-import type { PrintDrop } from '@/lib/prints/drafts'
-import { printStockLabel } from '@/lib/prints/queries'
+import { printStockLabel, type PrintDrop } from '@/lib/prints/queries'
 import Link from 'next/link'
 
 const STRIP_SIZES = '(min-width: 48rem) 28rem, 72vw'

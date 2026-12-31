@@ -1,11 +1,9 @@
 import { PrintsContactSheet } from '@/components/site/PrintThumbs'
-import { PRINTS_DRAFT_ENABLED } from '@/lib/prints/drafts'
 import { getCurrentDrops } from '@/lib/prints/queries'
 import Link from 'next/link'
 
-export function PrintsHomeTeaser() {
-  if (!PRINTS_DRAFT_ENABLED) return null
-  const drops = getCurrentDrops()
+export async function PrintsHomeTeaser() {
+  const drops = await getCurrentDrops()
   if (drops.length === 0) return null
 
   return (

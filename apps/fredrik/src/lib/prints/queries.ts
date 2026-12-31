@@ -1,49 +1,113 @@
-import { notFound } from 'next/navigation'
-import {
-  PRINT_DROPS,
-  PRINT_EDITION_SIZE,
-  PRINT_LOW_STOCK_AT,
-  PRINTS_DRAFT_ENABLED,
-  type PrintDrop,
-} from './drafts'
+import type { Photo, Print } from '@/payload-types'
+import { toPublicPhoto } from '@/lib/albums/queries'
+import type { PublicPhoto } from '@/lib/albums/shared'
+import { isoDate } from '@/lib/format'
+import config from '@payload-config'
+import { getPayload } from 'payload'
+import { cache } from 'react'
 
-export function requirePrintsDraft() {
-  if (!PRINTS_DRAFT_ENABLED) notFound()
+export const PRINT_DELIVERY = [
+  'Free pickup in Paris',
+  'France €9',
+  'EU and Switzerland €17',
+] as const
+
+export type PrintDrop = {
+  slug: string
+  title: string
+  camera?: string
+  lens?: string
+  stock?: string
+  date: string
+  dateTime: string
+  place: string
+  backstory: string
+  remaining: number
+  editionSize: number
+  price: number
+  paymentLinkUrl?: string
+  image: PublicPhoto
 }
 
-export function getPrintDrops(): PrintDrop[] {
-  return PRINT_DROPS
+function formatPrintDate(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
 }
 
-export function getCurrentDrops(): PrintDrop[] {
-  return PRINT_DROPS.filter((drop) => !isPrintSoldOut(drop))
+function paymentLink(value: string | null | undefined) {
+  if (!value) return undefined
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:') return undefined
+    return url.toString()
+  } catch {
+    return undefined
+  }
 }
 
-export function getPastDrops(): PrintDrop[] {
-  return PRINT_DROPS.filter(isPrintSoldOut)
+export function toPrintDrop(doc: Print): PrintDrop | null {
+  const image = toPublicPhoto(doc.photo as Photo | number | null)
+  if (!image || !doc.slug || !doc.title) return null
+  return {
+    slug: doc.slug,
+    title: doc.title,
+    camera: doc.camera || undefined,
+    lens: doc.lens || undefined,
+    stock: doc.filmStock || undefined,
+    date: formatPrintDate(doc.date),
+    dateTime: isoDate(doc.date),
+    place: doc.location,
+    backstory: doc.backstory || '',
+    remaining: doc.remaining,
+    editionSize: doc.editionSize,
+    price: doc.price,
+    paymentLinkUrl: paymentLink(doc.paymentLinkUrl),
+    image,
+  }
 }
 
-export function getPrintDrop(slug: string): PrintDrop | undefined {
-  return PRINT_DROPS.find((drop) => drop.slug === slug)
+export const getPrintDrops = cache(async (): Promise<PrintDrop[]> => {
+  const payload = await getPayload({ config })
+  const result = await payload.find({
+    collection: 'prints',
+    where: { published: { equals: true } },
+    sort: 'sort',
+    limit: 200,
+    pagination: false,
+    depth: 1,
+  })
+  return result.docs.flatMap((doc) => {
+    const drop = toPrintDrop(doc)
+    return drop ? [drop] : []
+  })
+})
+
+export async function getCurrentDrops(): Promise<PrintDrop[]> {
+  return (await getPrintDrops()).filter((drop) => !isPrintSoldOut(drop))
 }
 
-export function getPrintDropPage(slug: string): { drop: PrintDrop; index: number } | undefined {
-  const index = PRINT_DROPS.findIndex((drop) => drop.slug === slug)
+export async function getPrintDropPage(
+  slug: string,
+): Promise<{ drop: PrintDrop; index: number; drops: PrintDrop[] } | undefined> {
+  const drops = await getPrintDrops()
+  const index = drops.findIndex((drop) => drop.slug === slug)
   if (index < 0) return undefined
-  return { drop: PRINT_DROPS[index], index }
+  return { drop: drops[index], index, drops }
 }
 
 export function isPrintSoldOut(drop: PrintDrop) {
   return drop.remaining <= 0
 }
 
-export function isPrintLowStock(drop: PrintDrop) {
-  return drop.remaining > 0 && drop.remaining <= PRINT_LOW_STOCK_AT
-}
-
 export function printStockLabel(drop: PrintDrop) {
   if (isPrintSoldOut(drop)) return 'Sold out'
-  return `${drop.remaining}/${PRINT_EDITION_SIZE} left`
+  return `${drop.remaining}/${drop.editionSize} left`
 }
 
 export function printPhotoSizes(ratio: number) {
@@ -52,6 +116,10 @@ export function printPhotoSizes(ratio: number) {
 }
 
 export function printCameraLine(drop: PrintDrop) {
-  const camera = drop.camera === 'Film' ? undefined : drop.camera
-  return [camera, drop.lens, drop.stock].filter(Boolean).join(' · ')
+  return [drop.camera, drop.lens, drop.stock].filter(Boolean).join(' · ')
+}
+
+export function printBuyHref(drop: PrintDrop) {
+  if (isPrintSoldOut(drop)) return undefined
+  return drop.paymentLinkUrl
 }

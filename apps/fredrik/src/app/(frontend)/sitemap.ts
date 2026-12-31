@@ -40,6 +40,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
+  const prints = await payload.find({
+    collection: 'prints',
+    where: { published: { equals: true } },
+    sort: 'sort',
+    limit: 200,
+    pagination: false,
+    select: { slug: true, updatedAt: true },
+  })
+  const printEntries: MetadataRoute.Sitemap = prints.docs.flatMap((print) =>
+    print.slug
+      ? [
+          {
+            url: `${baseUrl}/prints/${print.slug}`,
+            lastModified: print.updatedAt ? new Date(print.updatedAt) : new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+          },
+        ]
+      : [],
+  )
+
   return [
     {
       url: baseUrl,
@@ -54,6 +75,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/prints`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/contact`,
       changeFrequency: 'yearly',
       priority: 0.4,
@@ -64,6 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     ...albumEntries,
+    ...printEntries,
     ...blogEntries,
   ]
 }

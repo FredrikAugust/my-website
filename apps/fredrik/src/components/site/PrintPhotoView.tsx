@@ -1,15 +1,12 @@
 import { PhotoPicture } from '@/components/site/Picture'
 import {
-  PRINT_BUY_HREF,
   PRINT_DELIVERY,
-  PRINT_PRICE_EUR,
-  type PrintDrop,
-} from '@/lib/prints/drafts'
-import {
   isPrintSoldOut,
+  printBuyHref,
   printCameraLine,
   printPhotoSizes,
   printStockLabel,
+  type PrintDrop,
 } from '@/lib/prints/queries'
 import Link from 'next/link'
 
@@ -24,13 +21,13 @@ export function PrintPhotoView({
 }) {
   const ratio = drop.image.width / drop.image.height
   const soldOut = isPrintSoldOut(drop)
+  const buyHref = printBuyHref(drop)
+  const cameraLine = printCameraLine(drop)
 
   return (
     <article className="print-page">
-      <p className="muted small prints-draft">
+      <p className="muted small prints-kicker">
         <Link href="/prints">Prints</Link>
-        <span aria-hidden="true"> · </span>
-        Draft
       </p>
       <figure className="print-figure" style={{ ['--ratio' as string]: ratio.toFixed(4) }}>
         <PhotoPicture
@@ -43,7 +40,7 @@ export function PrintPhotoView({
       <div className="print-side">
         <header className="album-head print-copy">
           <h1>{drop.title}</h1>
-          <p className="meta muted small">{printCameraLine(drop)}</p>
+          {cameraLine && <p className="meta muted small">{cameraLine}</p>}
           <p className="meta muted small">
             <time className="num" dateTime={drop.dateTime}>
               {drop.date}
@@ -51,14 +48,14 @@ export function PrintPhotoView({
             {', '}
             {drop.place}
           </p>
-          <p className="lede">{drop.backstory}</p>
+          {drop.backstory && <p className="lede">{drop.backstory}</p>}
         </header>
         <div className="print-edition">
-          <p className="muted small">A4 · Signed and numbered · €{PRINT_PRICE_EUR}</p>
+          <p className="muted small">A4 · Signed and numbered · €{drop.price}</p>
           <p className="num">{printStockLabel(drop)}</p>
-          {!soldOut && (
+          {!soldOut && buyHref && (
             <p>
-              <a className="print-buy" href={PRINT_BUY_HREF}>
+              <a className="print-buy" href={buyHref} rel="noreferrer">
                 Buy
               </a>
             </p>
@@ -68,7 +65,6 @@ export function PrintPhotoView({
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <p className="muted small">Checkout is not connected yet.</p>
         </div>
       </div>
       {(previous || next) && (
