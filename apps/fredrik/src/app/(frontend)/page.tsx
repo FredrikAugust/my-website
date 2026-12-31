@@ -59,26 +59,36 @@ export default async function HomePage() {
         </section>
       )}
       <PrintsHomeTeaser />
-      {groups.map((group) => (
-        <section key={group.year}>
-          <h2 className="year">{group.year}</h2>
-          <div className="grid">
-            {group.albums.map((album) => {
-              const priority = eager
-              eager = false
-              return (
-                <Link className="card" href={`/album/${album.slug}`} key={album.slug}>
-                  <PhotoPicture photo={album.photo} sizes={GRID_SIZES} priority={priority} alt="" />
-                  <span className="caption">
-                    <span className="title">{album.title}</span>
-                    <span className="muted small num">{album.year}</span>
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
+      {groups.length > 0 && (
+        <section className="albums-home">
+          <h2 className="year">Albums</h2>
+          {groups.map((group) => (
+            <section key={group.year}>
+              <h3 className="year">{group.year}</h3>
+              <div className="grid">
+                {group.albums.map((album) => {
+                  const priority = eager
+                  eager = false
+                  return (
+                    <Link className="card" href={`/album/${album.slug}`} key={album.slug}>
+                      <PhotoPicture
+                        photo={album.photo}
+                        sizes={GRID_SIZES}
+                        priority={priority}
+                        alt=""
+                      />
+                      <span className="caption">
+                        <span className="title">{album.title}</span>
+                        <span className="muted small num">{album.year}</span>
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
         </section>
-      ))}
+      )}
       <HomeGuestbook turnstileSitekey={process.env.CF_TURNSTILE_SITEKEY ?? ''} />
     </>
   )

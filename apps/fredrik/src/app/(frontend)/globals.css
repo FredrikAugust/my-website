@@ -216,6 +216,9 @@ main:focus {
 .abouts {
   margin-top: var(--space-4);
 }
+.albums-nav {
+  margin-bottom: var(--space-2);
+}
 summary {
   display: inline-block;
   padding-block: var(--space-2);

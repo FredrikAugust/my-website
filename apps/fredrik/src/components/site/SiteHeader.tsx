@@ -43,6 +43,7 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
         </button>
       </div>
       <nav className={open ? 'menu open' : 'menu'} aria-label="Albums">
+        {groups.length > 0 && <p className="year albums-nav">Albums</p>}
         {groups.map((group) => (
           <div className="group" key={group.year}>
             <details
