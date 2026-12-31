@@ -1,6 +1,7 @@
 'use client'
 
 import { logoutAction } from '@/actions/login'
+import { AlbumOrderPanel } from '@/components/site/AlbumOrderPanel'
 import { mapLimit } from '@/lib/albums/pool'
 import {
   DIRECT_UPLOAD_THRESHOLD,
@@ -243,6 +244,7 @@ export function UploadTool({ albums }: { albums: { title: string; slug: string }
           </select>
         </label>
       )}
+      {mode === 'add' && album ? <AlbumOrderPanel slug={album} /> : null}
       {mode === 'new' && (
         <label className="field">
           <span>Album title</span>
