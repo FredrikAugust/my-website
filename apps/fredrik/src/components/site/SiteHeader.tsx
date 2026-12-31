@@ -25,6 +25,7 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
   }, [open])
 
   const postsCurrent = pathname === '/posts' || pathname.startsWith('/blog/')
+  const printsCurrent = pathname === '/prints' || pathname.startsWith('/prints/')
 
   return (
     <header className="site-header">
@@ -74,6 +75,11 @@ export function SiteHeader({ groups }: { groups: SidebarGroup[] }) {
         ))}
         <div className="group abouts">
           <ul>
+            <li>
+              <Link href="/prints" aria-current={printsCurrent ? 'page' : undefined}>
+                Prints
+              </Link>
+            </li>
             <li>
               <Link href="/posts" aria-current={postsCurrent ? 'page' : undefined}>
                 Posts

@@ -73,6 +73,7 @@ export interface Config {
     'guestbook-entry': GuestbookEntry;
     albums: Album;
     photos: Photo;
+    prints: Print;
     comments: Comment;
     likes: Like;
     'payload-kv': PayloadKv;
@@ -88,6 +89,7 @@ export interface Config {
     'guestbook-entry': GuestbookEntrySelect<false> | GuestbookEntrySelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
+    prints: PrintsSelect<false> | PrintsSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     likes: LikesSelect<false> | LikesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -310,6 +312,57 @@ export interface Photo {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prints".
+ */
+export interface Print {
+  id: number;
+  title: string;
+  /**
+   * Used in the print URL. Leave blank to make one from the title.
+   */
+  slug: string;
+  /**
+   * A photo already in the library.
+   */
+  photo: number | Photo;
+  camera?: string | null;
+  lens?: string | null;
+  /**
+   * Film name, or Digital.
+   */
+  filmStock?: string | null;
+  date: string;
+  location: string;
+  /**
+   * Shown under the title on the print page.
+   */
+  backstory?: string | null;
+  editionSize: number;
+  /**
+   * Sold out when this is 0. Availability reads as 3/10 left.
+   */
+  remaining: number;
+  /**
+   * Price in euros.
+   */
+  price: number;
+  /**
+   * Stripe Payment Link. Leave empty to hide the Buy button.
+   */
+  paymentLinkUrl?: string | null;
+  /**
+   * Lower numbers appear first.
+   */
+  sort: number;
+  /**
+   * Published prints are visible on the site. Unpublished prints stay drafts.
+   */
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "comments".
  */
 export interface Comment {
@@ -384,6 +437,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'photos';
         value: number | Photo;
+      } | null)
+    | ({
+        relationTo: 'prints';
+        value: number | Print;
       } | null)
     | ({
         relationTo: 'comments';
@@ -568,6 +625,29 @@ export interface PhotosSelect<T extends boolean = true> {
   originalKey?: T;
   originalFilename?: T;
   variants?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prints_select".
+ */
+export interface PrintsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  photo?: T;
+  camera?: T;
+  lens?: T;
+  filmStock?: T;
+  date?: T;
+  location?: T;
+  backstory?: T;
+  editionSize?: T;
+  remaining?: T;
+  price?: T;
+  paymentLinkUrl?: T;
+  sort?: T;
   published?: T;
   updatedAt?: T;
   createdAt?: T;

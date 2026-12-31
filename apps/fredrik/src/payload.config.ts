@@ -13,6 +13,7 @@ import { Comment } from './collections/Comment'
 import { GuestbookEntry } from './collections/GuestbookEntry'
 import { Like } from './collections/Like'
 import { Photo } from './collections/Photo'
+import { Print } from './collections/Print'
 import { Users } from './collections/Users'
 import { migrations } from './migrations'
 
@@ -41,7 +42,7 @@ export default buildConfig({
     },
   },
   serverURL: process.env.SERVER_URL!,
-  collections: [Users, Blog, BlogImage, GuestbookEntry, Album, Photo, Comment, Like],
+  collections: [Users, Blog, BlogImage, GuestbookEntry, Album, Photo, Print, Comment, Like],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET!,
   typescript: {

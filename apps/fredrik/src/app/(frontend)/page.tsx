@@ -1,5 +1,6 @@
 import { HomeGuestbook } from '@/components/site/HomeGuestbook'
 import { PhotoPicture } from '@/components/site/Picture'
+import { PrintsHomeTeaser } from '@/components/site/PrintsHomeTeaser'
 import { getHomeAlbums } from '@/lib/albums/queries'
 import { GRID_SIZES } from '@/lib/albums/shared'
 import { formatMonthYear, isoDate } from '@/lib/format'
@@ -57,6 +58,7 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+      <PrintsHomeTeaser />
       {groups.map((group) => (
         <section key={group.year}>
           <h2 className="year">{group.year}</h2>
