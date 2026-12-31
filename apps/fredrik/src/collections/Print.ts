@@ -130,6 +130,12 @@ export const Print: CollectionConfig = {
       admin: { description: 'Price in euros.' },
     },
     {
+      name: 'size',
+      type: 'text',
+      defaultValue: '20 × 30 cm',
+      admin: { description: 'Shown on the print page, e.g. 20 × 30 cm.' },
+    },
+    {
       name: 'paymentLinkUrl',
       type: 'text',
       label: 'Payment Link URL',

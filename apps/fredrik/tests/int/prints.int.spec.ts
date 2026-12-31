@@ -3,9 +3,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_PRINT_SIZE,
+  PRINT_DELIVERY,
   isPrintSoldOut,
   printBuyHref,
   printCameraLine,
+  printEditionLine,
   printStockLabel,
   type PrintDrop,
 } from '../../src/lib/prints/queries'
@@ -24,7 +27,8 @@ const sample: PrintDrop = {
   backstory: 'One night in Hong Kong.',
   remaining: 3,
   editionSize: 10,
-  price: 50,
+  price: 60,
+  size: '20 × 30 cm',
   paymentLinkUrl: 'https://buy.stripe.com/example',
   image: {
     id: 1,
@@ -51,6 +55,29 @@ describe('prints', () => {
     expect(printBuyHref(sold)).toBeUndefined()
 
     expect(printBuyHref({ ...sample, paymentLinkUrl: undefined })).toBeUndefined()
+  })
+
+  it('shows the print size and the print price, with pickup or included shipping', () => {
+    expect(printEditionLine(sample)).toBe('20 × 30 cm · Signed and numbered · €60')
+    expect(printEditionLine({ ...sample, size: DEFAULT_PRINT_SIZE, price: 60 })).toBe(
+      '20 × 30 cm · Signed and numbered · €60',
+    )
+    expect(PRINT_DELIVERY).toBe('Pickup in Paris or shipping, included in the price.')
+
+    const view = readFileSync(path.join(root, 'src/components/site/PrintPhotoView.tsx'), 'utf8')
+    expect(view).toContain('printEditionLine(drop)')
+    expect(view).toContain('PRINT_DELIVERY')
+    expect(view).not.toContain('A4')
+    expect(view).not.toContain('€50')
+    expect(view).not.toContain('France €9')
+
+    const thumbs = readFileSync(path.join(root, 'src/components/site/PrintThumbs.tsx'), 'utf8')
+    expect(thumbs).toContain('GRID_SIZES')
+    expect(thumbs).toContain('className="card"')
+
+    const figure = readFileSync(path.join(root, 'src/components/site/PrintPhotoFigure.tsx'), 'utf8')
+    expect(figure).toContain('PhotoLightbox')
+    expect(figure).toContain('largestUrl(photo)')
   })
 
   it('does not keep the draft mock data or seed prints', () => {

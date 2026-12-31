@@ -1,9 +1,10 @@
-import { PhotoPicture } from '@/components/site/Picture'
+import { PrintPhotoFigure } from '@/components/site/PrintPhotoFigure'
 import {
   PRINT_DELIVERY,
   isPrintSoldOut,
   printBuyHref,
   printCameraLine,
+  printEditionLine,
   printPhotoSizes,
   printStockLabel,
   type PrintDrop,
@@ -29,14 +30,12 @@ export function PrintPhotoView({
       <p className="muted small prints-kicker">
         <Link href="/prints">Prints</Link>
       </p>
-      <figure className="print-figure" style={{ ['--ratio' as string]: ratio.toFixed(4) }}>
-        <PhotoPicture
-          photo={drop.image}
-          sizes={printPhotoSizes(ratio)}
-          priority
-          alt={drop.image.alt || drop.title}
-        />
-      </figure>
+      <PrintPhotoFigure
+        photo={drop.image}
+        title={drop.title}
+        sizes={printPhotoSizes(ratio)}
+        ratio={ratio}
+      />
       <div className="print-side">
         <header className="album-head print-copy">
           <h1>{drop.title}</h1>
@@ -51,7 +50,7 @@ export function PrintPhotoView({
           {drop.backstory && <p className="lede">{drop.backstory}</p>}
         </header>
         <div className="print-edition">
-          <p className="muted small">A4 · Signed and numbered · €{drop.price}</p>
+          <p className="muted small">{printEditionLine(drop)}</p>
           <p className="num">{printStockLabel(drop)}</p>
           {!soldOut && buyHref && (
             <p>
@@ -60,11 +59,7 @@ export function PrintPhotoView({
               </a>
             </p>
           )}
-          <ul className="print-delivery muted small">
-            {PRINT_DELIVERY.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
+          <p className="print-delivery muted small">{PRINT_DELIVERY}</p>
         </div>
       </div>
       {(previous || next) && (

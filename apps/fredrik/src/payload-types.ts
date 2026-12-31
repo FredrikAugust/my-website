@@ -347,6 +347,10 @@ export interface Print {
    */
   price: number;
   /**
+   * Shown on the print page, e.g. 20 × 30 cm.
+   */
+  size?: string | null;
+  /**
    * Stripe Payment Link. Leave empty to hide the Buy button.
    */
   paymentLinkUrl?: string | null;
@@ -646,6 +650,7 @@ export interface PrintsSelect<T extends boolean = true> {
   editionSize?: T;
   remaining?: T;
   price?: T;
+  size?: T;
   paymentLinkUrl?: T;
   sort?: T;
   published?: T;
