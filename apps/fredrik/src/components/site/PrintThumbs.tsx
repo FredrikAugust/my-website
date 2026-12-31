@@ -1,19 +1,18 @@
 import { PhotoPicture } from '@/components/site/Picture'
 import { PrintsStrip } from '@/components/site/PrintsStrip'
+import { GRID_SIZES } from '@/lib/albums/shared'
 import { printStockLabel, type PrintDrop } from '@/lib/prints/queries'
 import Link from 'next/link'
-
-const STRIP_SIZES = '(min-width: 48rem) 28rem, 72vw'
 
 export function PrintsContactSheet({ drops }: { drops: PrintDrop[] }) {
   return (
     <PrintsStrip>
       {drops.map((drop, index) => (
         <li key={drop.slug}>
-          <Link href={`/prints/${drop.slug}`}>
+          <Link className="card" href={`/prints/${drop.slug}`}>
             <PhotoPicture
               photo={drop.image}
-              sizes={STRIP_SIZES}
+              sizes={GRID_SIZES}
               priority={index < 2}
               alt={drop.image.alt || drop.title}
             />

@@ -6,11 +6,9 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-export const PRINT_DELIVERY = [
-  'Free pickup in Paris',
-  'France €9',
-  'EU and Switzerland €17',
-] as const
+export const DEFAULT_PRINT_SIZE = '20 × 30 cm'
+
+export const PRINT_DELIVERY = 'Pickup in Paris or shipping, included in the price.'
 
 export type PrintDrop = {
   slug: string
@@ -25,6 +23,7 @@ export type PrintDrop = {
   remaining: number
   editionSize: number
   price: number
+  size: string
   paymentLinkUrl?: string
   image: PublicPhoto
 }
@@ -67,6 +66,7 @@ export function toPrintDrop(doc: Print): PrintDrop | null {
     remaining: doc.remaining,
     editionSize: doc.editionSize,
     price: doc.price,
+    size: doc.size?.trim() || DEFAULT_PRINT_SIZE,
     paymentLinkUrl: paymentLink(doc.paymentLinkUrl),
     image,
   }
@@ -117,6 +117,10 @@ export function printPhotoSizes(ratio: number) {
 
 export function printCameraLine(drop: PrintDrop) {
   return [drop.camera, drop.lens, drop.stock].filter(Boolean).join(' · ')
+}
+
+export function printEditionLine(drop: PrintDrop) {
+  return `${drop.size} · Signed and numbered · €${drop.price}`
 }
 
 export function printBuyHref(drop: PrintDrop) {

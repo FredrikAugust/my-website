@@ -1,24 +1,10 @@
 'use client'
 
 import { albumSizes, largestUrl, type PublicPhoto } from '@/lib/albums/shared'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlbumReorder } from './AlbumReorder'
+import { PhotoLightbox } from './PhotoLightbox'
 import { PhotoPicture } from './Picture'
-
-const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
-
-function lockPageScroll() {
-  const y = window.scrollY
-  document.documentElement.classList.add('lb-open')
-  document.body.style.top = `-${y}px`
-  return y
-}
-
-function unlockPageScroll(y: number) {
-  document.documentElement.classList.remove('lb-open')
-  document.body.style.top = ''
-  window.scrollTo(0, y)
-}
 
 export function PhotoGallery({
   photos: initialPhotos,
@@ -31,17 +17,11 @@ export function PhotoGallery({
   albumId: number
   slug: string
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const scrollY = useRef(0)
-  const touch = useRef<{ x: number; y: number } | null>(null)
   const [photos, setPhotos] = useState(initialPhotos)
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [reordering, setReordering] = useState(false)
-  const current = photos[index]
-  const currentSrc = current ? largestUrl(current) : ''
 
   useEffect(() => {
     setPhotos(initialPhotos)
@@ -61,80 +41,6 @@ export function PhotoGallery({
       cancelled = true
     }
   }, [])
-
-  function show(next: number) {
-    if (photos.length === 0) return
-    const wrapped = (next + photos.length) % photos.length
-    const src = largestUrl(photos[wrapped])
-    const probe = new Image()
-    probe.src = src
-    setIndex(wrapped)
-    setLoading(!probe.complete)
-    if (!dialogRef.current?.open) {
-      scrollY.current = lockPageScroll()
-      dialogRef.current?.showModal()
-      setOpen(true)
-    }
-  }
-
-  function close() {
-    dialogRef.current?.close()
-    setOpen(false)
-    unlockPageScroll(scrollY.current)
-  }
-
-  const indexRef = useRef(index)
-  indexRef.current = index
-  const openRef = useRef(open)
-  openRef.current = open
-
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (!dialogRef.current?.open) return
-      if (event.key === 'ArrowRight') {
-        event.preventDefault()
-        show(indexRef.current + 1)
-      }
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault()
-        show(indexRef.current - 1)
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        close()
-      }
-      if (SCROLL_KEYS.has(event.key)) event.preventDefault()
-    }
-    function onWheel(event: WheelEvent) {
-      if (!dialogRef.current?.open) return
-      event.preventDefault()
-    }
-    function onTouchMove(event: TouchEvent) {
-      if (!dialogRef.current?.open || !touch.current) return
-      const point = event.changedTouches[0]
-      if (!point) return
-      const dx = point.clientX - touch.current.x
-      const dy = point.clientY - touch.current.y
-      if (Math.abs(dy) > Math.abs(dx)) event.preventDefault()
-    }
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('wheel', onWheel, { passive: false })
-    document.addEventListener('touchmove', onTouchMove, { passive: false })
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('wheel', onWheel)
-      document.removeEventListener('touchmove', onTouchMove)
-      if (openRef.current) unlockPageScroll(scrollY.current)
-    }
-  }, [photos.length])
-
-  useEffect(() => {
-    if (!open || !currentSrc) return
-    const image = new Image()
-    image.src = currentSrc
-    if (image.complete) setLoading(false)
-    else setLoading(true)
-  }, [currentSrc, open])
 
   return (
     <>
@@ -176,7 +82,8 @@ export function PhotoGallery({
                     data-alt={title}
                     onClick={(event) => {
                       event.preventDefault()
-                      show(photoIndex)
+                      setIndex(photoIndex)
+                      setOpen(true)
                     }}
                   >
                     <PhotoPicture
@@ -192,79 +99,14 @@ export function PhotoGallery({
           })}
         </ul>
       )}
-      <dialog
-        ref={dialogRef}
-        className="lb"
-        aria-label="Photo"
-        onCancel={(event) => {
-          event.preventDefault()
-          close()
-        }}
-        onClose={() => {
-          if (openRef.current) {
-            setOpen(false)
-            unlockPageScroll(scrollY.current)
-          }
-        }}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) close()
-        }}
-        onTouchStart={(event) => {
-          const point = event.changedTouches[0]
-          if (!point) return
-          touch.current = { x: point.clientX, y: point.clientY }
-        }}
-        onTouchMove={(event) => {
-          if (!touch.current) return
-          const point = event.changedTouches[0]
-          if (!point) return
-          const dx = point.clientX - touch.current.x
-          const dy = point.clientY - touch.current.y
-          if (Math.abs(dy) > Math.abs(dx)) event.preventDefault()
-        }}
-        onTouchEnd={(event) => {
-          const start = touch.current
-          touch.current = null
-          const point = event.changedTouches[0]
-          if (!start || !point) return
-          const dx = point.clientX - start.x
-          const dy = point.clientY - start.y
-          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return
-          if (dx < 0) show(index + 1)
-          else show(index - 1)
-        }}
-      >
-        <p className="lb-bar">
-          <span className="lb-count">
-            {photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}
-          </span>
-          <span className="lb-actions">
-            <button type="button" className="lb-x" onClick={close}>
-              Close
-            </button>
-          </span>
-        </p>
-        <button type="button" className="lb-prev" onClick={() => show(index - 1)}>
-          Previous
-        </button>
-        {loading && (
-          <p className="lb-load" role="status">
-            Loading
-          </p>
-        )}
-        {current && (
-          <img
-            src={currentSrc}
-            alt={current.alt || title}
-            style={{ visibility: loading ? 'hidden' : 'visible' }}
-            onLoad={() => setLoading(false)}
-            onError={() => setLoading(false)}
-          />
-        )}
-        <button type="button" className="lb-next" onClick={() => show(index + 1)}>
-          Next
-        </button>
-      </dialog>
+      <PhotoLightbox
+        photos={photos}
+        title={title}
+        index={index}
+        open={open}
+        onClose={() => setOpen(false)}
+        onIndexChange={setIndex}
+      />
     </>
   )
 }
